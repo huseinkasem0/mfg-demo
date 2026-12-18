@@ -30,6 +30,13 @@ data class Money(val minor: Long, val currency: Currency) {
     }
 }
 
+/** "1250.00", for searching. Use format() for display. */
+fun Money.plainText(): String {
+    val digits = minor.toString().padStart(currency.decimals + 1, '0')
+    val whole = digits.dropLast(currency.decimals)
+    return if (currency.decimals == 0) whole else whole + "." + digits.takeLast(currency.decimals)
+}
+
 fun usd(dollars: Long, cents: Int = 0): Money = Money(dollars * 100 + cents, Currency.USD)
 
 private const val MAX_WHOLE_DIGITS = 9

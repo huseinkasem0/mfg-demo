@@ -17,13 +17,17 @@ import com.hk.mfgdemo.ui.history.HistoryScreen
 import com.hk.mfgdemo.ui.home.HomeActions
 import com.hk.mfgdemo.ui.home.HomeScreen
 import com.hk.mfgdemo.ui.market.MarketScreen
+import com.hk.mfgdemo.ui.notice.NoticeScreen
 import com.hk.mfgdemo.ui.settings.SettingsScreen
+
+private const val NOTICE_ROUTE = "notice"
 
 private val FormKind.route: String
     get() = when (this) {
         FormKind.Deposit -> "cash/in"
         FormKind.Withdraw -> "cash/out"
         FormKind.Internal -> "transfer/internal"
+        FormKind.Client -> "transfer/client"
     }
 
 @Composable
@@ -54,12 +58,22 @@ fun AppNavHost(
                     withdraw = { openForm(FormKind.Withdraw) },
                     moveMoney = { openForm(FormKind.Internal) },
                     openHistory = { navController.openTab(Tab.History) },
+                    payClient = { openForm(FormKind.Client) },
+                    writeNotice = { navController.navigate(NOTICE_ROUTE) { launchSingleTop = true } },
                 ),
             )
         }
         composable(Tab.Market.route) { MarketScreen() }
         composable(Tab.History.route) { HistoryScreen(accounts) }
-        composable(Tab.Settings.route) { SettingsScreen(language, onLanguageChange, onSignOut) }
+        composable(Tab.Settings.route) {
+            SettingsScreen(language, onLanguageChange, AppContainer::resetDemo, onSignOut)
+        }
+        composable(NOTICE_ROUTE) {
+            NoticeScreen(
+                clientCount = AppContainer.accounts.clients.size,
+                onBack = { navController.popBackStack(Tab.Home.route, inclusive = false) },
+            )
+        }
 
         FormKind.entries.forEach { kind ->
             composable(kind.route) {

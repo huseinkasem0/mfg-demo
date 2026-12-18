@@ -35,11 +35,16 @@ import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.domain.model.AccountsState
 import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.deposit
+import com.hk.mfgdemo.resources.client_transfer
+import com.hk.mfgdemo.resources.client_transfer_note
+import com.hk.mfgdemo.resources.clients_title
 import com.hk.mfgdemo.resources.home_hide
 import com.hk.mfgdemo.resources.home_pending
 import com.hk.mfgdemo.resources.home_profit
 import com.hk.mfgdemo.resources.home_show
 import com.hk.mfgdemo.resources.home_total
+import com.hk.mfgdemo.resources.ic_bell
+import com.hk.mfgdemo.resources.ic_client
 import com.hk.mfgdemo.resources.ic_down
 import com.hk.mfgdemo.resources.ic_eye
 import com.hk.mfgdemo.resources.ic_history
@@ -47,6 +52,8 @@ import com.hk.mfgdemo.resources.ic_swap
 import com.hk.mfgdemo.resources.ic_up
 import com.hk.mfgdemo.resources.internal_title
 import com.hk.mfgdemo.resources.logo_dark
+import com.hk.mfgdemo.resources.notify
+import com.hk.mfgdemo.resources.notify_note
 import com.hk.mfgdemo.resources.wallet_note
 import com.hk.mfgdemo.resources.withdraw
 import com.hk.mfgdemo.ui.components.AppButton
@@ -55,6 +62,7 @@ import com.hk.mfgdemo.ui.format.format
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.theme.MfgColors
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,6 +71,8 @@ class HomeActions(
     val withdraw: () -> Unit,
     val moveMoney: () -> Unit,
     val openHistory: () -> Unit,
+    val payClient: () -> Unit,
+    val writeNotice: () -> Unit,
 )
 
 @Composable
@@ -107,6 +117,23 @@ fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
                     container = MfgColors.PendingBackground,
                     content = MfgColors.Pending,
                     modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Text(stringResource(Res.string.clients_title), style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AgentTile(
+                    icon = Res.drawable.ic_client,
+                    title = stringResource(Res.string.client_transfer),
+                    note = stringResource(Res.string.client_transfer_note),
+                    onClick = actions.payClient,
+                    modifier = Modifier.weight(1f),
+                )
+                AgentTile(
+                    icon = Res.drawable.ic_bell,
+                    title = stringResource(Res.string.notify),
+                    note = stringResource(Res.string.notify_note),
+                    onClick = actions.writeNotice,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -182,6 +209,24 @@ private fun BalanceHeader(
                 border = BorderStroke(2.dp, MfgColors.OnYellow),
                 modifier = Modifier.weight(1f),
             )
+        }
+    }
+}
+
+@Composable
+private fun AgentTile(icon: DrawableResource, title: String, note: String, onClick: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(MfgColors.Card)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = MfgColors.Yellow, modifier = Modifier.size(26.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
         }
     }
 }

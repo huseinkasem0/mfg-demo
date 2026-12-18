@@ -1,6 +1,7 @@
 package com.hk.mfgdemo.ui.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,81 +11,154 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.domain.model.AccountsState
 import com.hk.mfgdemo.domain.model.Transaction
+import com.hk.mfgdemo.domain.model.TransactionFilter
 import com.hk.mfgdemo.domain.model.TransactionStatus
 import com.hk.mfgdemo.domain.model.TransactionType
+import com.hk.mfgdemo.domain.model.filtered
 import com.hk.mfgdemo.resources.Res
+import com.hk.mfgdemo.resources.all
+import com.hk.mfgdemo.resources.deposit
+import com.hk.mfgdemo.resources.filter_pending
+import com.hk.mfgdemo.resources.filter_transfer
+import com.hk.mfgdemo.resources.history_none
+import com.hk.mfgdemo.resources.history_search
+import com.hk.mfgdemo.resources.ic_client
 import com.hk.mfgdemo.resources.ic_down
 import com.hk.mfgdemo.resources.ic_swap
 import com.hk.mfgdemo.resources.ic_up
 import com.hk.mfgdemo.resources.nav_history
+import com.hk.mfgdemo.resources.tx_account
+import com.hk.mfgdemo.resources.tx_number
+import com.hk.mfgdemo.resources.withdraw
+import com.hk.mfgdemo.ui.components.EmptyMessage
+import com.hk.mfgdemo.ui.components.FilterChips
+import com.hk.mfgdemo.ui.components.LabelledField
 import com.hk.mfgdemo.ui.components.PageScaffold
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.format.signedAmount
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HistoryScreen(accounts: AccountsState) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var filterName by rememberSaveable { mutableStateOf(TransactionFilter.All.name) }
+    var openId by rememberSaveable { mutableStateOf("") }
+    val filter = TransactionFilter.valueOf(filterName)
+    val transactions = accounts.transactions.filtered(filter, query)
+
     PageScaffold(title = stringResource(Res.string.nav_history)) {
+        LabelledField(
+            label = stringResource(Res.string.history_search),
+            value = query,
+            onValueChange = { query = it },
+            followTextDirection = true,
+        )
+        FilterChips(
+            options = TransactionFilter.entries,
+            selected = filter,
+            label = { stringResource(it.title()) },
+            onSelect = { filterName = it.name },
+        )
+        if (transactions.isEmpty()) {
+            EmptyMessage(stringResource(Res.string.history_none))
+        }
         Column {
-            accounts.transactions.forEach { TransactionRow(it) }
+            transactions.forEach { transaction ->
+                TransactionRow(
+                    transaction = transaction,
+                    open = transaction.id == openId,
+                    onClick = { openId = if (openId == transaction.id) "" else transaction.id },
+                )
+                HorizontalDivider(color = MfgColors.Divider)
+            }
+        }
+    }
+}
+
+private fun TransactionFilter.title(): StringResource = when (this) {
+    TransactionFilter.All -> Res.string.all
+    TransactionFilter.Pending -> Res.string.filter_pending
+    TransactionFilter.Deposits -> Res.string.deposit
+    TransactionFilter.Withdrawals -> Res.string.withdraw
+    TransactionFilter.Transfers -> Res.string.filter_transfer
+}
+
+@Composable
+private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () -> Unit) {
+    val incoming = transaction.type == TransactionType.Deposit
+    val pending = transaction.status == TransactionStatus.Pending
+
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(44.dp).background(MfgColors.Card, RoundedCornerShape(15.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(transaction.type.icon()),
+                    contentDescription = null,
+                    tint = if (incoming) MfgColors.Profit else MfgColors.Text,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(transaction.label(), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+                Text(transaction.day.label(), style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = transaction.signedAmount(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (incoming) MfgColors.Profit else MfgColors.Text,
+                )
+                Text(
+                    text = transaction.status.label(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (pending) MfgColors.Pending else MfgColors.TextMuted,
+                )
+            }
+        }
+        if (open) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DetailLine(stringResource(Res.string.tx_number), transaction.id.leftToRight())
+                DetailLine(stringResource(Res.string.tx_account), transaction.account.label())
+            }
         }
     }
 }
 
 @Composable
-private fun TransactionRow(transaction: Transaction) {
-    val incoming = transaction.type == TransactionType.Deposit
-    val pending = transaction.status == TransactionStatus.Pending
-
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier.size(44.dp).background(MfgColors.Card, RoundedCornerShape(15.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(transaction.type.icon()),
-                contentDescription = null,
-                tint = if (incoming) MfgColors.Profit else MfgColors.Text,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(transaction.label(), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-            Text(
-                text = transaction.day.label() + " · " + transaction.id.leftToRight(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MfgColors.TextMuted,
-            )
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = transaction.signedAmount(),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (incoming) MfgColors.Profit else MfgColors.Text,
-            )
-            Text(
-                text = transaction.status.label(),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (pending) MfgColors.Pending else MfgColors.TextMuted,
-            )
-        }
+private fun DetailLine(name: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(start = 58.dp)) {
+        Text(name, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.labelMedium, color = MfgColors.Text)
     }
 }
 
@@ -92,4 +166,5 @@ private fun TransactionType.icon(): DrawableResource = when (this) {
     TransactionType.Deposit -> Res.drawable.ic_down
     TransactionType.Withdrawal -> Res.drawable.ic_up
     TransactionType.InternalTransfer -> Res.drawable.ic_swap
+    TransactionType.ClientTransfer -> Res.drawable.ic_client
 }

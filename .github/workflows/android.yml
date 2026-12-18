@@ -3,7 +3,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", ".github/workflows/ios.yml"]
+    paths-ignore: ["**.md", "tools/**", ".github/workflows/ios.yml", ".github/workflows/screens.yml"]
   workflow_dispatch:
 
 permissions:

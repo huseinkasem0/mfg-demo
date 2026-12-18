@@ -13,6 +13,14 @@ fun Money.format(): String {
     return if (currency == Currency.USD) "$sign$$number" else "$sign$number ${currency.name}"
 }
 
+/** "4,000.00" from 400000 with two decimals. Used for prices, which have no currency sign. */
+fun formatScaled(value: Long, decimals: Int): String {
+    val digits = abs(value).toString().padStart(decimals + 1, '0')
+    val whole = digits.dropLast(decimals).reversed().chunked(3).joinToString(",").reversed()
+    val number = if (decimals == 0) whole else whole + "." + digits.takeLast(decimals)
+    return if (value < 0) "-$number" else number
+}
+
 /** Keeps a number or an amount reading left to right inside Arabic text. */
 fun String.leftToRight(): String = "\u2066$this\u2069"
 

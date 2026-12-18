@@ -2,6 +2,7 @@ package com.hk.mfgdemo.ui.cash
 
 import com.hk.mfgdemo.domain.model.AccountKind
 import com.hk.mfgdemo.domain.model.AccountsState
+import com.hk.mfgdemo.domain.model.Client
 import com.hk.mfgdemo.domain.model.Currency
 import com.hk.mfgdemo.domain.model.Money
 import com.hk.mfgdemo.domain.model.MoneyRequest
@@ -10,7 +11,7 @@ import com.hk.mfgdemo.domain.model.Transaction
 import com.hk.mfgdemo.domain.model.findProblem
 import com.hk.mfgdemo.domain.model.parseAmount
 
-enum class FormKind { Deposit, Withdraw, Internal }
+enum class FormKind { Deposit, Withdraw, Internal, Client }
 
 /** What the person has typed so far on a deposit, withdrawal or transfer screen. */
 data class MoneyForm(
@@ -19,6 +20,9 @@ data class MoneyForm(
     /** Deposit: where to. Internal transfer: where from. A withdrawal is always from the wallet. */
     val account: AccountKind = if (kind == FormKind.Deposit) AccountKind.Mt5 else AccountKind.Wallet,
     val phone: String = "",
+    val clientQuery: String = "",
+    val client: Client? = null,
+    val note: String = "",
     val sending: Boolean = false,
     val sent: Transaction? = null,
 ) {
@@ -29,6 +33,7 @@ data class MoneyForm(
             FormKind.Deposit -> MoneyRequest.Deposit(amount, account)
             FormKind.Withdraw -> MoneyRequest.Withdraw(amount, phone)
             FormKind.Internal -> MoneyRequest.Internal(amount, account)
+            FormKind.Client -> MoneyRequest.ToClient(amount, client, note)
         }
 
     fun problem(accounts: AccountsState): RequestProblem? = request.findProblem(accounts)

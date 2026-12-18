@@ -30,6 +30,7 @@ fun Transaction.label(): String = when (type) {
     TransactionType.Deposit -> stringResource(Res.string.deposit)
     TransactionType.Withdrawal -> stringResource(Res.string.withdraw)
     TransactionType.InternalTransfer -> stringResource(Res.string.tx_internal, account.label())
+    TransactionType.ClientTransfer -> stringResource(Res.string.tx_internal, clientName.orEmpty())
 }
 
 @Composable
@@ -48,6 +49,6 @@ fun TransactionDay.label(): String = when (this) {
 /** "+$100.00" for money in, "-$60.00" for money out, no sign between the person's own accounts. */
 fun Transaction.signedAmount(): String = when (type) {
     TransactionType.Deposit -> "+" + amount.format()
-    TransactionType.Withdrawal -> "-" + amount.format()
+    TransactionType.Withdrawal, TransactionType.ClientTransfer -> "-" + amount.format()
     TransactionType.InternalTransfer -> amount.format()
 }.leftToRight()

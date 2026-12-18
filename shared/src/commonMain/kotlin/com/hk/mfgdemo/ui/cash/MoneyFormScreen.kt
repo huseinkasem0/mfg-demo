@@ -2,6 +2,7 @@ package com.hk.mfgdemo.ui.cash
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,16 +41,24 @@ import com.hk.mfgdemo.AppContainer
 import com.hk.mfgdemo.domain.model.Account
 import com.hk.mfgdemo.domain.model.AccountKind
 import com.hk.mfgdemo.domain.model.AccountsState
+import com.hk.mfgdemo.domain.model.Client
 import com.hk.mfgdemo.domain.model.Money
 import com.hk.mfgdemo.domain.model.RequestProblem
 import com.hk.mfgdemo.domain.model.Transaction
+import com.hk.mfgdemo.domain.model.TransactionStatus
 import com.hk.mfgdemo.domain.model.other
+import com.hk.mfgdemo.domain.model.search
 import com.hk.mfgdemo.domain.model.usd
 import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.all
 import com.hk.mfgdemo.resources.amount_usd
 import com.hk.mfgdemo.resources.available
 import com.hk.mfgdemo.resources.balance_after
+import com.hk.mfgdemo.resources.client_change
+import com.hk.mfgdemo.resources.client_none
+import com.hk.mfgdemo.resources.client_search
+import com.hk.mfgdemo.resources.client_send_amount
+import com.hk.mfgdemo.resources.client_transfer
 import com.hk.mfgdemo.resources.deposit
 import com.hk.mfgdemo.resources.deposit_amount
 import com.hk.mfgdemo.resources.deposit_to
@@ -63,9 +72,11 @@ import com.hk.mfgdemo.resources.internal_title
 import com.hk.mfgdemo.resources.move_amount
 import com.hk.mfgdemo.resources.mt5_first
 import com.hk.mfgdemo.resources.not_enough
+import com.hk.mfgdemo.resources.note_optional
 import com.hk.mfgdemo.resources.pay_with
 import com.hk.mfgdemo.resources.phone_label
 import com.hk.mfgdemo.resources.phone_note
+import com.hk.mfgdemo.resources.pick_client
 import com.hk.mfgdemo.resources.see_activity
 import com.hk.mfgdemo.resources.sent_deposit_note
 import com.hk.mfgdemo.resources.sent_internal
@@ -123,7 +134,8 @@ fun MoneyFormScreen(
     ) {
         when (kind) {
             FormKind.Internal -> FromAndTo(form, accounts, problem, viewModel::onFlip)
-            else -> SegmentedChoice(
+            FormKind.Client -> ClientPicker(form, viewModel.clients, viewModel::onClientSearch, viewModel::onClientPick)
+            FormKind.Deposit, FormKind.Withdraw -> SegmentedChoice(
                 options = listOf(FormKind.Deposit, FormKind.Withdraw),
                 selected = kind,
                 label = { stringResource(it.title()) },
@@ -141,6 +153,12 @@ fun MoneyFormScreen(
                 onPhoneChange = viewModel::onPhoneChange,
                 onMoveFromMt5 = { onSwitchKind(FormKind.Internal) },
             )
+            FormKind.Client -> LabelledField(
+                label = stringResource(Res.string.note_optional),
+                value = form.note,
+                onValueChange = viewModel::onNoteChange,
+                followTextDirection = true,
+            )
             FormKind.Internal -> Unit
         }
     }
@@ -150,6 +168,7 @@ private fun FormKind.title(): StringResource = when (this) {
     FormKind.Deposit -> Res.string.deposit
     FormKind.Withdraw -> Res.string.withdraw
     FormKind.Internal -> Res.string.internal_title
+    FormKind.Client -> Res.string.client_transfer
 }
 
 @Composable
@@ -159,10 +178,12 @@ private fun submitText(form: MoneyForm, problem: RequestProblem?): String {
         RequestProblem.NoAmount -> stringResource(Res.string.enter_amount)
         RequestProblem.NotEnoughBalance -> stringResource(Res.string.not_enough)
         RequestProblem.BadPhone -> stringResource(Res.string.enter_phone)
+        RequestProblem.NoClient -> stringResource(Res.string.pick_client)
         null -> when (form.kind) {
             FormKind.Deposit -> stringResource(Res.string.deposit_amount, amount)
             FormKind.Withdraw -> stringResource(Res.string.withdraw_amount, amount)
             FormKind.Internal -> stringResource(Res.string.move_amount, amount)
+            FormKind.Client -> stringResource(Res.string.client_send_amount, amount)
         }
     }
 }
@@ -263,6 +284,62 @@ private fun WithdrawDetails(
 }
 
 @Composable
+private fun ClientPicker(
+    form: MoneyForm,
+    clients: List<Client>,
+    onSearch: (String) -> Unit,
+    onPick: (Client) -> Unit,
+) {
+    val chosen = form.client
+    if (chosen != null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MfgColors.Card, RoundedCornerShape(18.dp))
+                .border(2.dp, MfgColors.Yellow, RoundedCornerShape(18.dp))
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ClientName(chosen, Modifier.weight(1f))
+            TextButton(onClick = { onSearch("") }) {
+                Text(stringResource(Res.string.client_change), style = MaterialTheme.typography.labelLarge, color = MfgColors.Yellow)
+            }
+        }
+        return
+    }
+
+    LabelledField(
+        label = stringResource(Res.string.client_search),
+        value = form.clientQuery,
+        onValueChange = onSearch,
+        followTextDirection = true,
+    )
+    val found = clients.search(form.clientQuery)
+    if (found.isEmpty()) SectionLabel(stringResource(Res.string.client_none))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        found.take(5).forEach { client ->
+            ClientName(
+                client = client,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MfgColors.Card)
+                    .clickable(role = Role.Button, onClick = { onPick(client) })
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClientName(client: Client, modifier: Modifier) {
+    Column(modifier) {
+        Text(client.name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+        Text(client.phone.leftToRight(), style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+    }
+}
+
+@Composable
 private fun FromAndTo(form: MoneyForm, accounts: AccountsState, problem: RequestProblem?, onFlip: () -> Unit) {
     val from = accounts.account(form.account)
     val to = accounts.account(form.account.other())
@@ -350,7 +427,7 @@ private fun SentMessage(form: MoneyForm, sent: Transaction, onOpenHistory: () ->
             Icon(painterResource(Res.drawable.ic_check), contentDescription = null, tint = MfgColors.OnYellow, modifier = Modifier.size(46.dp))
         }
         Text(
-            text = if (form.kind == FormKind.Internal) stringResource(Res.string.sent_internal) else stringResource(Res.string.sent_request),
+            text = if (sent.status == TransactionStatus.Completed) stringResource(Res.string.sent_internal) else stringResource(Res.string.sent_request),
             style = MaterialTheme.typography.headlineMedium,
             color = MfgColors.Text,
             modifier = Modifier.semantics { heading() },
@@ -360,6 +437,7 @@ private fun SentMessage(form: MoneyForm, sent: Transaction, onOpenHistory: () ->
                 FormKind.Deposit -> stringResource(Res.string.sent_deposit_note, amount)
                 FormKind.Withdraw -> stringResource(Res.string.sent_withdraw_note, amount, ("+961 " + form.phone).leftToRight())
                 FormKind.Internal -> stringResource(Res.string.sent_internal_note, amount, sent.account.label())
+                FormKind.Client -> stringResource(Res.string.sent_internal_note, amount, sent.clientName.orEmpty())
             },
             style = MaterialTheme.typography.bodyLarge,
             color = MfgColors.TextMuted,

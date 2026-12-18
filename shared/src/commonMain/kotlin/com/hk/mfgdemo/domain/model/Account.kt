@@ -8,7 +8,7 @@ data class Account(
     val balance: Money,
 )
 
-enum class TransactionType { Deposit, Withdrawal, InternalTransfer }
+enum class TransactionType { Deposit, Withdrawal, InternalTransfer, ClientTransfer }
 
 enum class TransactionStatus { Pending, Completed }
 
@@ -22,6 +22,8 @@ data class Transaction(
     val amount: Money,
     val status: TransactionStatus,
     val day: TransactionDay,
+    /** The client who received the money, for a client transfer. */
+    val clientName: String? = null,
 )
 
 /** Everything the signed-in client owns. Newest transaction first. */

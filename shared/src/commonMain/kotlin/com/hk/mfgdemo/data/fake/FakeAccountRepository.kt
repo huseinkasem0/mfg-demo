@@ -3,6 +3,7 @@ package com.hk.mfgdemo.data.fake
 import com.hk.mfgdemo.domain.model.Account
 import com.hk.mfgdemo.domain.model.AccountKind
 import com.hk.mfgdemo.domain.model.AccountsState
+import com.hk.mfgdemo.domain.model.Client
 import com.hk.mfgdemo.domain.model.MoneyRequest
 import com.hk.mfgdemo.domain.model.Transaction
 import com.hk.mfgdemo.domain.model.TransactionDay
@@ -39,6 +40,18 @@ class FakeAccountRepository(
 
     override val state: StateFlow<AccountsState> = mutableState.asStateFlow()
 
+    override val clients = listOf(
+        Client("c1", "زبون تجريبي 1", "03 000 001"),
+        Client("c2", "زبون تجريبي 2", "70 000 002"),
+        Client("c3", "زبون تجريبي 3", "71 000 003"),
+    )
+
+    /** Puts the starting balances back, ready for the next showing. */
+    suspend fun reset() = mutex.withLock {
+        handled.clear()
+        mutableState.value = startingState
+    }
+
     override suspend fun submit(requestId: String, request: MoneyRequest): SubmitResult = mutex.withLock {
         handled[requestId]?.let { return@withLock SubmitResult.Accepted(it) }
 
@@ -55,6 +68,8 @@ class FakeAccountRepository(
             is MoneyRequest.Internal -> current
                 .withBalance(request.from, current.account(request.from).balance - request.amount)
                 .withBalance(request.to, current.account(request.to).balance + request.amount)
+            is MoneyRequest.ToClient ->
+                current.withBalance(AccountKind.Wallet, current.wallet.balance - request.amount)
         }
         mutableState.value = moved.copy(transactions = listOf(transaction) + moved.transactions)
         handled[requestId] = transaction
@@ -70,6 +85,8 @@ class FakeAccountRepository(
 
     private suspend fun approve(transaction: Transaction) = mutex.withLock {
         val current = mutableState.value
+        // Nothing to approve if the demo was reset in the meantime.
+        if (current.transactions.none { it.id == transaction.id }) return@withLock
         val credited = if (transaction.type == TransactionType.Deposit) {
             current.withBalance(
                 transaction.account,
@@ -94,15 +111,21 @@ class FakeAccountRepository(
                 is MoneyRequest.Deposit -> TransactionType.Deposit
                 is MoneyRequest.Withdraw -> TransactionType.Withdrawal
                 is MoneyRequest.Internal -> TransactionType.InternalTransfer
+                is MoneyRequest.ToClient -> TransactionType.ClientTransfer
             },
             account = when (request) {
                 is MoneyRequest.Deposit -> request.to
                 is MoneyRequest.Withdraw -> AccountKind.Wallet
                 is MoneyRequest.Internal -> request.to
+                is MoneyRequest.ToClient -> AccountKind.Wallet
             },
             amount = request.amount,
-            status = if (request is MoneyRequest.Internal) TransactionStatus.Completed else TransactionStatus.Pending,
+            status = when (request) {
+                is MoneyRequest.Deposit, is MoneyRequest.Withdraw -> TransactionStatus.Pending
+                is MoneyRequest.Internal, is MoneyRequest.ToClient -> TransactionStatus.Completed
+            },
             day = TransactionDay.JustNow,
+            clientName = (request as? MoneyRequest.ToClient)?.client?.name,
         )
     }
 

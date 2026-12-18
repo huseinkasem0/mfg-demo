@@ -11,9 +11,12 @@ sealed interface MoneyRequest {
     data class Internal(override val amount: Money, val from: AccountKind) : MoneyRequest {
         val to: AccountKind get() = from.other()
     }
+
+    /** Agents only: pays a client out of the agent's own wallet. */
+    data class ToClient(override val amount: Money, val client: Client?, val note: String) : MoneyRequest
 }
 
-enum class RequestProblem { NoAmount, NotEnoughBalance, BadPhone }
+enum class RequestProblem { NoAmount, NotEnoughBalance, BadPhone, NoClient }
 
 fun AccountKind.other(): AccountKind =
     if (this == AccountKind.Mt5) AccountKind.Wallet else AccountKind.Mt5
@@ -31,10 +34,12 @@ fun MoneyRequest.findProblem(state: AccountsState): RequestProblem? {
         is MoneyRequest.Deposit -> null
         is MoneyRequest.Withdraw -> state.wallet
         is MoneyRequest.Internal -> state.account(from)
+        is MoneyRequest.ToClient -> state.wallet
     }
     return when {
         source != null && amount > source.balance -> RequestProblem.NotEnoughBalance
         this is MoneyRequest.Withdraw && !isValidPhone(phone) -> RequestProblem.BadPhone
+        this is MoneyRequest.ToClient && client == null -> RequestProblem.NoClient
         else -> null
     }
 }

@@ -3,6 +3,7 @@ package com.hk.mfgdemo.ui.cash
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hk.mfgdemo.domain.model.AccountKind
+import com.hk.mfgdemo.domain.model.Client
 import com.hk.mfgdemo.domain.model.Currency
 import com.hk.mfgdemo.domain.model.Money
 import com.hk.mfgdemo.domain.model.cleanAmountInput
@@ -29,6 +30,7 @@ class MoneyFormViewModel(
 
     val form: StateFlow<MoneyForm> = mutableForm.asStateFlow()
     val accounts = repository.state
+    val clients = repository.clients
 
     fun onAmountChange(text: String) =
         mutableForm.update { it.copy(amountText = cleanAmountInput(text, Currency.USD)) }
@@ -40,6 +42,14 @@ class MoneyFormViewModel(
     fun onFlip() = mutableForm.update { it.copy(account = it.account.other()) }
 
     fun onPhoneChange(text: String) = mutableForm.update { it.copy(phone = cleanPhone(text)) }
+
+    // Choosing a client clears the search, and searching again clears the choice,
+    // so the money cannot go to somebody who is no longer on the screen.
+    fun onClientSearch(text: String) = mutableForm.update { it.copy(clientQuery = text, client = null) }
+
+    fun onClientPick(client: Client) = mutableForm.update { it.copy(clientQuery = "", client = client) }
+
+    fun onNoteChange(text: String) = mutableForm.update { it.copy(note = text.take(120)) }
 
     fun onSubmit() {
         val form = mutableForm.value

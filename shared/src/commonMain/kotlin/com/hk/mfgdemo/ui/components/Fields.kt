@@ -56,7 +56,10 @@ fun AmountField(label: String, value: String, onValueChange: (String) -> Unit, m
     }
 }
 
-/** A labelled one-line field whose content reads left to right: numbers, emails, passwords. */
+/**
+ * A labelled field. Numbers, emails and passwords always read left to right.
+ * Set [followTextDirection] for names and messages, which follow the language typed.
+ */
 @Composable
 fun LabelledField(
     label: String,
@@ -66,31 +69,33 @@ fun LabelledField(
     prefix: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    followTextDirection: Boolean = false,
+    singleLine: Boolean = true,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = MfgColors.TextMuted)
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            singleLine = true,
+            singleLine = singleLine,
             textStyle = MaterialTheme.typography.titleMedium.copy(
                 color = MfgColors.Text,
-                textDirection = TextDirection.Ltr,
-                textAlign = TextAlign.Left,
+                textDirection = if (followTextDirection) TextDirection.Content else TextDirection.Ltr,
+                textAlign = if (followTextDirection) TextAlign.Start else TextAlign.Left,
             ),
             cursorBrush = SolidColor(MfgColors.Yellow),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             visualTransformation = visualTransformation,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             decorationBox = { field ->
-                ForceLeftToRight {
+                FieldDirection(followTextDirection) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(MfgColors.Card, RoundedCornerShape(16.dp))
                             .border(1.dp, MfgColors.FieldBorder, RoundedCornerShape(16.dp))
                             .heightIn(min = 56.dp)
-                            .padding(horizontal = 16.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -103,4 +108,9 @@ fun LabelledField(
             },
         )
     }
+}
+
+@Composable
+private fun FieldDirection(followTextDirection: Boolean, content: @Composable () -> Unit) {
+    if (followTextDirection) content() else ForceLeftToRight(content)
 }
