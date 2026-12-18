@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.ui.motion.prefersReducedMotion
 import com.hk.mfgdemo.ui.motion.rememberReveal
 import com.hk.mfgdemo.ui.theme.MfgColors
