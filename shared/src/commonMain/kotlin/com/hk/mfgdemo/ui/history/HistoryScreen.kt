@@ -29,6 +29,7 @@ import com.hk.mfgdemo.domain.model.TransactionFilter
 import com.hk.mfgdemo.domain.model.TransactionStatus
 import com.hk.mfgdemo.domain.model.TransactionType
 import com.hk.mfgdemo.domain.model.filtered
+import com.hk.mfgdemo.domain.model.other
 import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.all
 import com.hk.mfgdemo.resources.deposit
@@ -132,7 +133,12 @@ private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () 
                 Text(transaction.label(), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
                 // The day is already the heading above, so this line says something else.
                 Text(
-                    text = if (transaction.day == TransactionDay.JustNow) transaction.day.label() else transaction.account.label(),
+                    text = when {
+                        transaction.day == TransactionDay.JustNow -> transaction.day.label()
+                        // The title names where the money went, so name where it came from.
+                        transaction.type == TransactionType.InternalTransfer -> transaction.account.other().label()
+                        else -> transaction.account.label()
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = MfgColors.TextMuted,
                 )

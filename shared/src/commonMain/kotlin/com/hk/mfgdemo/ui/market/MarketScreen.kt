@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -172,7 +173,8 @@ private fun QuoteRow(quote: Quote) {
             color = if (up) MfgColors.Profit else MfgColors.Error,
             modifier = Modifier.size(width = 84.dp, height = 40.dp),
         )
-        Column(horizontalAlignment = Alignment.End) {
+        // A fixed width keeps the little charts in one line down the page.
+        Column(Modifier.widthIn(min = 92.dp), horizontalAlignment = Alignment.End) {
             Text(
                 text = formatScaled(quote.price, quote.decimals).leftToRight(),
                 style = MaterialTheme.typography.titleMedium,

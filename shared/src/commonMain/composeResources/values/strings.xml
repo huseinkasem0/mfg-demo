@@ -22,7 +22,7 @@
     <string name="internal_title">Move between your accounts</string>
     <string name="account_mt5">MT5 account</string>
     <string name="account_wallet">Wallet</string>
-    <string name="wallet_note">Ready to withdraw</string>
+    <string name="wallet_note">Withdrawable</string>
     <string name="home_pending">Pending requests: %1$s</string>
     <string name="amount_usd">Amount in US dollars</string>
     <string name="deposit_to">Where to?</string>
