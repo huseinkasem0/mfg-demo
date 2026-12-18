@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,8 +45,11 @@ import com.hk.mfgdemo.resources.quote_euro
 import com.hk.mfgdemo.resources.quote_gold
 import com.hk.mfgdemo.resources.quote_nasdaq
 import com.hk.mfgdemo.ui.components.FilterChips
+import com.hk.mfgdemo.ui.components.ImpactMeter
 import com.hk.mfgdemo.ui.components.PageScaffold
 import com.hk.mfgdemo.ui.components.SegmentedChoice
+import com.hk.mfgdemo.ui.components.Sparkline
+import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.format.formatScaled
 import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.theme.MfgColors
@@ -97,18 +99,15 @@ private fun News() {
         label = { if (it == null) stringResource(Res.string.all) else it.label() },
         onSelect = { impactName = it?.name.orEmpty() },
     )
-    Column {
-        AppContainer.market.events.filter { impact == null || it.impact == impact }.forEach { event ->
-            EventRow(event)
-            HorizontalDivider(color = MfgColors.Divider)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        AppContainer.market.events.filter { impact == null || it.impact == impact }.forEach { EventRow(it) }
     }
 }
 
 @Composable
 private fun EventRow(event: MarketEvent) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth().surface().padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column {
@@ -118,11 +117,11 @@ private fun EventRow(event: MarketEvent) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 Text(stringResource(event.kind.title()), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-                Text(
-                    text = event.impact.label(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (event.impact == Impact.High) MfgColors.Error else MfgColors.Yellow,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val color = if (event.impact == Impact.High) MfgColors.Error else MfgColors.Yellow
+                    ImpactMeter(filled = if (event.impact == Impact.High) 3 else 2, color = color)
+                    Text(event.impact.label(), style = MaterialTheme.typography.labelMedium, color = color)
+                }
             }
             Row(Modifier.fillMaxWidth()) {
                 Figure(stringResource(Res.string.previous), event.previous.leftToRight(), Modifier.weight(1f))
@@ -150,11 +149,8 @@ private fun Prices() {
     val flow = remember { AppContainer.market.quotes }
     val quotes by flow.collectAsStateWithLifecycle(emptyList())
 
-    Column {
-        quotes.forEach { quote ->
-            QuoteRow(quote)
-            HorizontalDivider(color = MfgColors.Divider)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        quotes.forEach { QuoteRow(it) }
     }
 }
 
@@ -162,13 +158,19 @@ private fun Prices() {
 private fun QuoteRow(quote: Quote) {
     val up = quote.change >= 0
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().surface().heightIn(min = 84.dp).padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(quote.kind.title()), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
             Text(quote.symbol, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
         }
+        Sparkline(
+            values = quote.recent,
+            color = if (up) MfgColors.Profit else MfgColors.Error,
+            modifier = Modifier.size(width = 84.dp, height = 40.dp),
+        )
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = formatScaled(quote.price, quote.decimals).leftToRight(),

@@ -19,8 +19,8 @@ android {
         applicationId = "com.hk.mfgdemo"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "0.3-demo"
+        versionCode = 4
+        versionName = "0.4-demo"
     }
     signingConfigs {
         // Demo builds only. One shared key lets a new APK install over the old one.

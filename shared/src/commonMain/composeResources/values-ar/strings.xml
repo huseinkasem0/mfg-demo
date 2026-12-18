@@ -100,4 +100,5 @@
     <string name="profile_note">وكيل</string>
     <string name="reset_demo">إرجاع الأرصدة كما كانت</string>
     <string name="reset_done">رجعت الأرصدة كما كانت</string>
+    <string name="home_chart">رصيدك خلال آخر 13 يوم</string>
 </resources>

@@ -23,10 +23,10 @@ class FakeMarketRepository(private val random: Random = Random.Default) : Market
 
     override val quotes: Flow<List<Quote>> = flow {
         var current = listOf(
-            Quote("XAUUSD", QuoteKind.Gold, 400_000, 1_250, 2),
-            Quote("US100", QuoteKind.Nasdaq, 250_000, -840, 1),
-            Quote("EURUSD", QuoteKind.Euro, 115_000, 120, 5),
-            Quote("BTCUSD", QuoteKind.Bitcoin, 9_000_000, -45_000, 2),
+            quote("XAUUSD", QuoteKind.Gold, 400_000, 1_250, 2),
+            quote("US100", QuoteKind.Nasdaq, 250_000, -840, 1),
+            quote("EURUSD", QuoteKind.Euro, 115_000, 120, 5),
+            quote("BTCUSD", QuoteKind.Bitcoin, 9_000_000, -45_000, 2),
         )
         while (true) {
             emit(current)
@@ -34,8 +34,24 @@ class FakeMarketRepository(private val random: Random = Random.Default) : Market
             current = current.map { quote ->
                 val largest = quote.price / 10_000
                 val step = random.nextLong(-largest, largest + 1)
-                quote.copy(price = quote.price + step, change = quote.change + step)
+                val price = quote.price + step
+                quote.copy(price = price, change = quote.change + step, recent = quote.recent.drop(1) + price)
             }
         }
+    }
+
+    /** Invents a path that ends at [price] after moving by [change]. */
+    private fun quote(symbol: String, kind: QuoteKind, price: Long, change: Long, decimals: Int): Quote {
+        val size = if (change < 0) -change else change
+        val recent = List(RECENT_COUNT) { index ->
+            val start = price - change
+            val wobble = if (index == RECENT_COUNT - 1) 0 else random.nextLong(-size / 4, size / 4 + 1)
+            start + change * index / (RECENT_COUNT - 1) + wobble
+        }
+        return Quote(symbol, kind, price, change, decimals, recent)
+    }
+
+    private companion object {
+        const val RECENT_COUNT = 24
     }
 }

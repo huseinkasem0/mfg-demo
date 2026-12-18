@@ -134,6 +134,7 @@ class FakeAccountRepository(
             mt5 = Account(AccountKind.Mt5, "100234", usd(850)),
             wallet = Account(AccountKind.Wallet, null, usd(400)),
             todayProfit = usd(86, 40),
+            recentTotals = listOf(610L, 655, 640, 720, 705, 790, 850, 820, 905, 960, 1010, 973).map { usd(it) },
             transactions = listOf(
                 Transaction("DEMO-0003", TransactionType.InternalTransfer, AccountKind.Mt5, usd(40), TransactionStatus.Completed, TransactionDay.Today),
                 Transaction("DEMO-0002", TransactionType.Deposit, AccountKind.Wallet, usd(250), TransactionStatus.Completed, TransactionDay.Yesterday),

@@ -1,15 +1,22 @@
 package com.hk.mfgdemo.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,6 +39,7 @@ import com.hk.mfgdemo.resources.nav_history
 import com.hk.mfgdemo.resources.nav_home
 import com.hk.mfgdemo.resources.nav_market
 import com.hk.mfgdemo.resources.nav_settings
+import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -62,8 +71,9 @@ fun BottomBar(navController: NavHostController) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MfgColors.Card)
             .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .surface(radius = 28)
             .selectableGroup(),
     ) {
         Tab.entries.forEach { tab ->
@@ -79,26 +89,44 @@ fun BottomBar(navController: NavHostController) {
 
 @Composable
 private fun TabItem(tab: Tab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val color = if (selected) MfgColors.Yellow else MfgColors.TextMuted
+    val pill by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow))
+    val iconColor by animateColorAsState(if (selected) MfgColors.OnYellow else MfgColors.TextMuted)
 
     Column(
         modifier = modifier
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .heightIn(min = 72.dp),
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .heightIn(min = 70.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
-        // The label below says the same thing, so the icon stays silent for screen readers.
-        Icon(
-            painter = painterResource(tab.icon),
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(24.dp),
-        )
+        Box(Modifier.size(width = 56.dp, height = 32.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer {
+                        scaleX = 0.5f + 0.5f * pill
+                        alpha = pill.coerceIn(0f, 1f)
+                    }
+                    .background(MfgColors.Yellow, RoundedCornerShape(16.dp)),
+            )
+            // The label below says the same thing, so the icon stays silent for screen readers.
+            Icon(
+                painter = painterResource(tab.icon),
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(22.dp),
+            )
+        }
         Text(
             text = stringResource(tab.label),
             style = MaterialTheme.typography.labelMedium,
-            color = color,
+            color = if (selected) MfgColors.Text else MfgColors.TextMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -1,18 +1,14 @@
 package com.hk.mfgdemo.ui.history
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,9 +19,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.domain.model.AccountsState
 import com.hk.mfgdemo.domain.model.Transaction
+import com.hk.mfgdemo.domain.model.TransactionDay
 import com.hk.mfgdemo.domain.model.TransactionFilter
 import com.hk.mfgdemo.domain.model.TransactionStatus
 import com.hk.mfgdemo.domain.model.TransactionType
@@ -47,15 +46,15 @@ import com.hk.mfgdemo.resources.tx_number
 import com.hk.mfgdemo.resources.withdraw
 import com.hk.mfgdemo.ui.components.EmptyMessage
 import com.hk.mfgdemo.ui.components.FilterChips
+import com.hk.mfgdemo.ui.components.IconBadge
 import com.hk.mfgdemo.ui.components.LabelledField
 import com.hk.mfgdemo.ui.components.PageScaffold
+import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.format.signedAmount
 import com.hk.mfgdemo.ui.theme.MfgColors
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -82,14 +81,23 @@ fun HistoryScreen(accounts: AccountsState) {
         if (transactions.isEmpty()) {
             EmptyMessage(stringResource(Res.string.history_none))
         }
-        Column {
-            transactions.forEach { transaction ->
-                TransactionRow(
-                    transaction = transaction,
-                    open = transaction.id == openId,
-                    onClick = { openId = if (openId == transaction.id) "" else transaction.id },
-                )
-                HorizontalDivider(color = MfgColors.Divider)
+        // "Just now" belongs to today.
+        transactions.groupBy { it.day == TransactionDay.Yesterday }.forEach { (yesterday, ofDay) ->
+            Text(
+                text = (if (yesterday) TransactionDay.Yesterday else TransactionDay.Today).label(),
+                style = MaterialTheme.typography.labelLarge,
+                color = MfgColors.TextMuted,
+                modifier = Modifier.semantics { heading() },
+            )
+            Column(Modifier.fillMaxWidth().surface()) {
+                ofDay.forEachIndexed { index, transaction ->
+                    if (index > 0) HorizontalDivider(Modifier.padding(start = 74.dp), color = MfgColors.CardEdge)
+                    TransactionRow(
+                        transaction = transaction,
+                        open = transaction.id == openId,
+                        onClick = { openId = if (openId == transaction.id) "" else transaction.id },
+                    )
+                }
             }
         }
     }
@@ -108,22 +116,17 @@ private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () 
     val incoming = transaction.type == TransactionType.Deposit
     val pending = transaction.status == TransactionStatus.Pending
 
-    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).animateContentSize().padding(horizontal = 14.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier.size(44.dp).background(MfgColors.Card, RoundedCornerShape(15.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(transaction.type.icon()),
-                    contentDescription = null,
-                    tint = if (incoming) MfgColors.Profit else MfgColors.Text,
-                    modifier = Modifier.size(22.dp),
-                )
+            when (transaction.type) {
+                TransactionType.Deposit -> IconBadge(Res.drawable.ic_down, MfgColors.Profit, MfgColors.ProfitTint)
+                TransactionType.Withdrawal -> IconBadge(Res.drawable.ic_up, MfgColors.Error, MfgColors.ErrorTint)
+                TransactionType.InternalTransfer -> IconBadge(Res.drawable.ic_swap)
+                TransactionType.ClientTransfer -> IconBadge(Res.drawable.ic_client)
             }
             Column(Modifier.weight(1f)) {
                 Text(transaction.label(), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
@@ -160,11 +163,4 @@ private fun DetailLine(name: String, value: String) {
         Text(name, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.labelMedium, color = MfgColors.Text)
     }
-}
-
-private fun TransactionType.icon(): DrawableResource = when (this) {
-    TransactionType.Deposit -> Res.drawable.ic_down
-    TransactionType.Withdrawal -> Res.drawable.ic_up
-    TransactionType.InternalTransfer -> Res.drawable.ic_swap
-    TransactionType.ClientTransfer -> Res.drawable.ic_client
 }

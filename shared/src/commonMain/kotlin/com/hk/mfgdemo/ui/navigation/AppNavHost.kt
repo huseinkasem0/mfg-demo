@@ -2,9 +2,15 @@ package com.hk.mfgdemo.ui.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -30,6 +36,8 @@ private val FormKind.route: String
         FormKind.Client -> "transfer/client"
     }
 
+private fun String?.isForm(): Boolean = Tab.entries.none { it.route == this }
+
 @Composable
 fun AppNavHost(
     navController: NavHostController,
@@ -43,12 +51,21 @@ fun AppNavHost(
         navController.navigate(kind.route) { launchSingleTop = true }
     }
 
+    val side = if (language.layoutDirection == LayoutDirection.Rtl) -1 else 1
+
     NavHost(
         navController = navController,
         startDestination = Tab.Home.route,
         modifier = modifier,
-        enterTransition = { EnterTransition.None },
-        exitTransition = { ExitTransition.None },
+        // Main pages fade. Forms also slide in from the side the language reads towards.
+        enterTransition = {
+            fadeIn(tween(220)) + if (targetState.destination.route.isForm()) slideInHorizontally(tween(260)) { it / 8 * side } else EnterTransition.None
+        },
+        exitTransition = { fadeOut(tween(120)) },
+        popEnterTransition = { fadeIn(tween(220)) },
+        popExitTransition = {
+            fadeOut(tween(160)) + if (initialState.destination.route.isForm()) slideOutHorizontally(tween(220)) { it / 8 * side } else ExitTransition.None
+        },
     ) {
         composable(Tab.Home.route) {
             HomeScreen(

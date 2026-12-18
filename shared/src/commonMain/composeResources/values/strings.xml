@@ -100,4 +100,5 @@
     <string name="profile_note">Agent</string>
     <string name="reset_demo">Reset the demo</string>
     <string name="reset_done">Balances are back to the start</string>
+    <string name="home_chart">Balance over the last 13 days</string>
 </resources>

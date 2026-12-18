@@ -1,70 +1,20 @@
 package com.hk.mfgdemo.ui.home
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.domain.model.AccountsState
-import com.hk.mfgdemo.resources.Res
-import com.hk.mfgdemo.resources.deposit
-import com.hk.mfgdemo.resources.client_transfer
-import com.hk.mfgdemo.resources.client_transfer_note
-import com.hk.mfgdemo.resources.clients_title
-import com.hk.mfgdemo.resources.home_hide
-import com.hk.mfgdemo.resources.home_pending
-import com.hk.mfgdemo.resources.home_profit
-import com.hk.mfgdemo.resources.home_show
-import com.hk.mfgdemo.resources.home_total
-import com.hk.mfgdemo.resources.ic_bell
-import com.hk.mfgdemo.resources.ic_client
-import com.hk.mfgdemo.resources.ic_down
-import com.hk.mfgdemo.resources.ic_eye
-import com.hk.mfgdemo.resources.ic_history
-import com.hk.mfgdemo.resources.ic_swap
-import com.hk.mfgdemo.resources.ic_up
-import com.hk.mfgdemo.resources.internal_title
-import com.hk.mfgdemo.resources.logo_dark
-import com.hk.mfgdemo.resources.notify
-import com.hk.mfgdemo.resources.notify_note
-import com.hk.mfgdemo.resources.wallet_note
-import com.hk.mfgdemo.resources.withdraw
-import com.hk.mfgdemo.ui.components.AppButton
-import com.hk.mfgdemo.ui.components.DemoLabel
+import com.hk.mfgdemo.domain.model.Money
+import com.hk.mfgdemo.ui.components.animatedMinor
 import com.hk.mfgdemo.ui.format.format
-import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.format.leftToRight
-import com.hk.mfgdemo.ui.theme.MfgColors
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 class HomeActions(
     val deposit: () -> Unit,
@@ -78,64 +28,59 @@ class HomeActions(
 @Composable
 fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
     var hidden by rememberSaveable { mutableStateOf(false) }
-    val show: (String) -> String = { if (hidden) "••••••" else it.leftToRight() }
+    val show: (Money) -> String = { if (hidden) "••••••" else it.format().leftToRight() }
+    val total = accounts.total
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BalanceHeader(
-            total = show(accounts.total.format()),
-            profit = show("+" + accounts.todayProfit.format()),
+            total = show(total.copy(minor = animatedMinor(total.minor))),
+            profit = if (hidden) "••••" else ("+" + accounts.todayProfit.format()).leftToRight(),
+            // Equal bars while hidden: their heights would give the balance away.
+            bars = if (hidden) List(accounts.recentTotals.size + 1) { 1L } else (accounts.recentTotals + total).map { it.minor },
             hidden = hidden,
             onToggleHidden = { hidden = !hidden },
             actions = actions,
         )
         Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.fillMaxWidth().background(MfgColors.Card, RoundedCornerShape(20.dp))) {
-                AccountRow(accounts.mt5.kind.label(), accounts.mt5.number.orEmpty(), show(accounts.mt5.balance.format()))
-                AccountRow(accounts.wallet.kind.label(), stringResource(Res.string.wallet_note), show(accounts.wallet.balance.format()))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable(role = Role.Button, onClick = actions.moveMoney)
-                        .heightIn(min = 52.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(painterResource(Res.drawable.ic_swap), contentDescription = null, tint = MfgColors.Yellow, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(Res.string.internal_title), style = MaterialTheme.typography.labelLarge, color = MfgColors.Yellow)
-                }
-            }
-            if (accounts.pendingCount > 0) {
-                AppButton(
-                    text = stringResource(Res.string.home_pending, accounts.pendingCount.toString()),
-                    onClick = actions.openHistory,
-                    icon = Res.drawable.ic_history,
-                    container = MfgColors.PendingBackground,
-                    content = MfgColors.Pending,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Text(stringResource(Res.string.clients_title), style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
+            if (accounts.pendingCount > 0) PendingStrip(accounts.pendingCount, actions.openHistory)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AgentTile(
-                    icon = Res.drawable.ic_client,
-                    title = stringResource(Res.string.client_transfer),
-                    note = stringResource(Res.string.client_transfer_note),
-                    onClick = actions.payClient,
+                AccountCard(
+                    icon = Res.drawable.ic_market,
+                    name = accounts.mt5.kind.label(),
+                    note = accounts.mt5.number.orEmpty().leftToRight(),
+                    balance = show(accounts.mt5.balance),
                     modifier = Modifier.weight(1f),
                 )
-                AgentTile(
-                    icon = Res.drawable.ic_bell,
-                    title = stringResource(Res.string.notify),
-                    note = stringResource(Res.string.notify_note),
-                    onClick = actions.writeNotice,
+                AccountCard(
+                    icon = Res.drawable.ic_wallet,
+                    name = accounts.wallet.kind.label(),
+                    note = stringResource(Res.string.wallet_note),
+                    balance = show(accounts.wallet.balance),
                     modifier = Modifier.weight(1f),
                 )
             }
+            ActionRow(Res.drawable.ic_swap, stringResource(Res.string.internal_title), actions.moveMoney)
+            Text(
+                text = stringResource(Res.string.clients_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MfgColors.Text,
+                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+            )
+            ActionRow(
+                icon = Res.drawable.ic_client,
+                title = stringResource(Res.string.client_transfer),
+                onClick = actions.payClient,
+                note = stringResource(Res.string.client_transfer_note),
+            )
+            ActionRow(
+                icon = Res.drawable.ic_bell,
+                title = stringResource(Res.string.notify),
+                onClick = actions.writeNotice,
+                note = stringResource(Res.string.notify_note),
+            )
         }
     }
 }
@@ -144,6 +89,7 @@ fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
 private fun BalanceHeader(
     total: String,
     profit: String,
+    bars: List<Long>,
     hidden: Boolean,
     onToggleHidden: () -> Unit,
     actions: HomeActions,
@@ -151,8 +97,8 @@ private fun BalanceHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MfgColors.Yellow, RoundedCornerShape(30.dp))
-            .padding(20.dp),
+            .background(MfgColors.Yellow, RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
+            .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -177,19 +123,25 @@ private fun BalanceHeader(
                 )
             }
         }
-        Text(total, style = MaterialTheme.typography.displayLarge, color = MfgColors.OnYellow)
+        Text(total, style = MaterialTheme.typography.displayLarge, color = MfgColors.OnYellow, maxLines = 1)
         Row(
-            modifier = Modifier
-                .padding(vertical = 6.dp)
-                .background(MfgColors.OnYellow, RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(stringResource(Res.string.home_profit), style = MaterialTheme.typography.labelMedium, color = MfgColors.Text)
-            Text(profit, style = MaterialTheme.typography.labelMedium, color = MfgColors.Profit)
+            Column {
+                Text(stringResource(Res.string.home_profit), style = MaterialTheme.typography.labelMedium, color = MfgColors.OnYellow)
+                Text(profit, style = MaterialTheme.typography.titleMedium, color = MfgColors.OnYellow)
+            }
+            // Time runs left to right on charts, in Arabic too, as on the trading platforms.
+            Skyline(
+                values = bars,
+                description = stringResource(Res.string.home_chart),
+                modifier = Modifier.weight(1f).height(64.dp),
+            )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AppButton(
@@ -214,33 +166,73 @@ private fun BalanceHeader(
 }
 
 @Composable
-private fun AgentTile(icon: DrawableResource, title: String, note: String, onClick: () -> Unit, modifier: Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(MfgColors.Card)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+private fun PendingStrip(count: Int, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressable(onClick)
+            .background(MfgColors.PendingBackground, RoundedCornerShape(18.dp))
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MfgColors.Yellow, modifier = Modifier.size(26.dp))
-        Column {
-            Text(title, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
-        }
+        Icon(painterResource(Res.drawable.ic_history), contentDescription = null, tint = MfgColors.Pending, modifier = Modifier.size(22.dp))
+        Text(
+            text = stringResource(Res.string.home_pending, count.toString()),
+            style = MaterialTheme.typography.labelLarge,
+            color = MfgColors.Pending,
+            modifier = Modifier.weight(1f),
+        )
+        Chevron(MfgColors.Pending)
     }
 }
 
 @Composable
-private fun AccountRow(name: String, note: String, balance: String) {
+private fun AccountCard(icon: DrawableResource, name: String, note: String, balance: String, modifier: Modifier) {
+    Column(modifier.surface().padding(16.dp)) {
+        IconBadge(icon, size = 40)
+        Text(
+            text = balance,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MfgColors.Text,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 14.dp),
+        )
+        Text(name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+        Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+    }
+}
+
+@Composable
+private fun ActionRow(icon: DrawableResource, title: String, onClick: () -> Unit, note: String? = null) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressable(onClick)
+            .surface()
+            .heightIn(min = 68.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconBadge(icon)
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+            if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
         }
-        Text(balance, style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
+        Chevron(MfgColors.TextMuted)
     }
+}
+
+/** Points the way the language reads. The drawing itself points left. */
+@Composable
+private fun Chevron(color: Color) {
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else -1f
+    Icon(
+        painter = painterResource(Res.drawable.ic_back),
+        contentDescription = null,
+        tint = color,
+        modifier = Modifier.size(18.dp).scale(scaleX = direction, scaleY = 1f),
+    )
 }

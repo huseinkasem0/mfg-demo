@@ -35,6 +35,7 @@ import com.hk.mfgdemo.resources.settings_language
 import com.hk.mfgdemo.ui.components.AppButton
 import com.hk.mfgdemo.ui.components.PageScaffold
 import com.hk.mfgdemo.ui.components.SegmentedChoice
+import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.painterResource
@@ -72,7 +73,7 @@ fun SettingsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MfgColors.Card, RoundedCornerShape(20.dp))
+                .surface()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

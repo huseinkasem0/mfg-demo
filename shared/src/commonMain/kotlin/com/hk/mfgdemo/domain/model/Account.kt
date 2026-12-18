@@ -31,6 +31,8 @@ data class AccountsState(
     val mt5: Account,
     val wallet: Account,
     val todayProfit: Money,
+    /** Total balance at the end of each recent day, oldest first. Today is not in it. */
+    val recentTotals: List<Money>,
     val transactions: List<Transaction>,
 ) {
     val total: Money get() = mt5.balance + wallet.balance

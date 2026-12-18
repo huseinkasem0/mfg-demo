@@ -37,9 +37,10 @@ private fun mfgTypography(): Typography {
     val numbers = FontFamily(Font(Res.font.readex_pro_semibold, FontWeight.SemiBold))
 
     return Typography(
-        displayLarge = TextStyle(fontFamily = numbers, fontWeight = FontWeight.SemiBold, fontSize = 50.sp, lineHeight = 60.sp),
+        displayLarge = TextStyle(fontFamily = numbers, fontWeight = FontWeight.SemiBold, fontSize = 50.sp, lineHeight = 60.sp, letterSpacing = (-1).sp),
         headlineLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 48.sp),
         headlineMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 38.sp),
+        headlineSmall = TextStyle(fontFamily = numbers, fontWeight = FontWeight.SemiBold, fontSize = 21.sp, lineHeight = 30.sp),
         titleMedium = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 28.sp),
         bodyLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 26.sp),
         labelLarge = TextStyle(fontFamily = body, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp),

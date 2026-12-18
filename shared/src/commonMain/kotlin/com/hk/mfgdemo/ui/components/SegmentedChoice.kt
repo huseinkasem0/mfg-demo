@@ -1,5 +1,6 @@
 package com.hk.mfgdemo.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,11 +39,12 @@ fun <T> SegmentedChoice(
     ) {
         options.forEach { option ->
             val isSelected = option == selected
+            val fill by animateColorAsState(if (isSelected) MfgColors.Yellow else MfgColors.Yellow.copy(alpha = 0f))
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = (if (fillWidth) Modifier.weight(1f) else Modifier)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(if (isSelected) MfgColors.Yellow else Color.Transparent)
+                    .background(fill)
                     .selectable(
                         selected = isSelected,
                         role = Role.RadioButton,

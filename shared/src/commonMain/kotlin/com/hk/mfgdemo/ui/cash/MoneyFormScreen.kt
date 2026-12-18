@@ -2,7 +2,6 @@ package com.hk.mfgdemo.ui.cash
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +23,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -67,8 +69,11 @@ import com.hk.mfgdemo.resources.enter_amount
 import com.hk.mfgdemo.resources.enter_phone
 import com.hk.mfgdemo.resources.flip
 import com.hk.mfgdemo.resources.from
-import com.hk.mfgdemo.resources.ic_check
+import com.hk.mfgdemo.resources.ic_client
+import com.hk.mfgdemo.resources.ic_market
+import com.hk.mfgdemo.resources.ic_phone
 import com.hk.mfgdemo.resources.ic_swap
+import com.hk.mfgdemo.resources.ic_wallet
 import com.hk.mfgdemo.resources.internal_title
 import com.hk.mfgdemo.resources.move_amount
 import com.hk.mfgdemo.resources.mt5_first
@@ -89,14 +94,19 @@ import com.hk.mfgdemo.resources.whish_pay
 import com.hk.mfgdemo.resources.withdraw
 import com.hk.mfgdemo.resources.withdraw_amount
 import com.hk.mfgdemo.ui.components.AmountField
+import com.hk.mfgdemo.ui.components.AnimatedCheck
 import com.hk.mfgdemo.ui.components.AppButton
 import com.hk.mfgdemo.ui.components.FormPage
+import com.hk.mfgdemo.ui.components.IconBadge
 import com.hk.mfgdemo.ui.components.LabelledField
 import com.hk.mfgdemo.ui.components.SegmentedChoice
+import com.hk.mfgdemo.ui.components.pressable
+import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.format.format
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.theme.MfgColors
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -244,12 +254,18 @@ private fun DepositDetails(form: MoneyForm, accounts: AccountsState, onPick: (Ac
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MfgColors.Card)
-                    .border(2.dp, if (selected) MfgColors.Yellow else MfgColors.Card, RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(if (selected) MfgColors.YellowTint else MfgColors.Card)
+                    .border(if (selected) 2.dp else 1.dp, if (selected) MfgColors.Yellow else MfgColors.CardEdge, RoundedCornerShape(20.dp))
                     .selectable(selected = selected, role = Role.RadioButton, onClick = { onPick(kind) })
                     .padding(14.dp),
             ) {
+                Icon(
+                    painter = painterResource(if (kind == AccountKind.Mt5) Res.drawable.ic_market else Res.drawable.ic_wallet),
+                    contentDescription = null,
+                    tint = if (selected) MfgColors.Yellow else MfgColors.TextMuted,
+                    modifier = Modifier.padding(bottom = 8.dp).size(24.dp),
+                )
                 Text(kind.label(), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
                 Text(
                     text = accounts.account(kind).balance.format().leftToRight(),
@@ -260,7 +276,7 @@ private fun DepositDetails(form: MoneyForm, accounts: AccountsState, onPick: (Ac
         }
     }
     SectionLabel(stringResource(Res.string.pay_with))
-    InfoCard("Whish", stringResource(Res.string.whish_pay))
+    InfoCard(Res.drawable.ic_phone, "Whish", stringResource(Res.string.whish_pay))
 }
 
 @Composable
@@ -270,7 +286,7 @@ private fun WithdrawDetails(
     onPhoneChange: (String) -> Unit,
     onMoveFromMt5: () -> Unit,
 ) {
-    InfoCard(accounts.wallet.balance.format().leftToRight(), stringResource(Res.string.available))
+    InfoCard(Res.drawable.ic_wallet, accounts.wallet.balance.format().leftToRight(), stringResource(Res.string.available))
     TextButton(onClick = onMoveFromMt5) {
         Text(stringResource(Res.string.mt5_first), style = MaterialTheme.typography.labelLarge, color = MfgColors.Yellow)
     }
@@ -323,10 +339,9 @@ private fun ClientPicker(
                 client = client,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MfgColors.Card)
-                    .clickable(role = Role.Button, onClick = { onPick(client) })
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .pressable { onPick(client) }
+                    .surface(radius = 20)
+                    .padding(12.dp),
             )
         }
     }
@@ -334,9 +349,12 @@ private fun ClientPicker(
 
 @Composable
 private fun ClientName(client: Client, modifier: Modifier) {
-    Column(modifier) {
-        Text(client.name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-        Text(client.phone.leftToRight(), style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconBadge(Res.drawable.ic_client)
+        Column {
+            Text(client.name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+            Text(client.phone.leftToRight(), style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+        }
     }
 }
 
@@ -372,8 +390,8 @@ private fun TransferSide(side: String, account: Account, after: Money?, afterCol
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MfgColors.Card, RoundedCornerShape(20.dp))
-            .heightIn(min = 96.dp)
+            .surface()
+            .heightIn(min = 100.dp)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -396,21 +414,26 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun InfoCard(title: String, note: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MfgColors.Card, RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+private fun InfoCard(icon: DrawableResource, title: String, note: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().surface().padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
-        Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+        IconBadge(icon)
+        Column {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
+            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+        }
     }
 }
 
 @Composable
 private fun SentMessage(form: MoneyForm, sent: Transaction, onOpenHistory: () -> Unit) {
     val amount = sent.amount.format().leftToRight()
+
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
 
     Column(
         modifier = Modifier
@@ -421,12 +444,12 @@ private fun SentMessage(form: MoneyForm, sent: Transaction, onOpenHistory: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(
-            modifier = Modifier.size(88.dp).background(MfgColors.Yellow, RoundedCornerShape(30.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(Res.drawable.ic_check), contentDescription = null, tint = MfgColors.OnYellow, modifier = Modifier.size(46.dp))
-        }
+        AnimatedCheck(Modifier.padding(bottom = 10.dp))
+        Text(
+            text = amount,
+            style = MaterialTheme.typography.displayLarge,
+            color = MfgColors.Yellow,
+        )
         Text(
             text = if (sent.status == TransactionStatus.Completed) stringResource(Res.string.sent_internal) else stringResource(Res.string.sent_request),
             style = MaterialTheme.typography.headlineMedium,
@@ -447,7 +470,7 @@ private fun SentMessage(form: MoneyForm, sent: Transaction, onOpenHistory: () ->
         AppButton(
             text = stringResource(Res.string.see_activity),
             onClick = onOpenHistory,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
         )
     }
 }

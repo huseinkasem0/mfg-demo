@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,10 +38,13 @@ import com.hk.mfgdemo.resources.login_user
 import com.hk.mfgdemo.resources.logo_dark
 import com.hk.mfgdemo.ui.components.AppButton
 import com.hk.mfgdemo.ui.components.LabelledField
+import com.hk.mfgdemo.ui.components.Skyline
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private val LoginBars = listOf<Long>(22, 34, 28, 46, 38, 57, 49, 66, 58, 74, 69, 88, 100)
 
 @Composable
 fun LoginScreen(onSignIn: () -> Unit) {
@@ -57,9 +62,10 @@ fun LoginScreen(onSignIn: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MfgColors.Yellow, RoundedCornerShape(30.dp))
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
+                .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
+                .background(MfgColors.Yellow)
+                .padding(start = 24.dp, end = 24.dp, top = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Image(
                 painter = painterResource(Res.drawable.logo_dark),
@@ -71,6 +77,12 @@ fun LoginScreen(onSignIn: () -> Unit) {
                 style = MaterialTheme.typography.headlineLarge,
                 color = MfgColors.OnYellow,
                 modifier = Modifier.semantics { heading() },
+            )
+            // Decoration only: the shape of the logo, growing.
+            Skyline(
+                values = LoginBars,
+                lastColor = MfgColors.OnYellow,
+                modifier = Modifier.fillMaxWidth().height(110.dp),
             )
         }
         Column(

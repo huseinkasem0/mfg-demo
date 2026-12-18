@@ -16,6 +16,6 @@ data class MarketEvent(
 enum class MarketEventKind { ConsumerPrices, CurrentAccount, RetailSales, JoblessClaims }
 
 /** A price kept as a whole number, with [decimals] digits after the point. */
-data class Quote(val symbol: String, val kind: QuoteKind, val price: Long, val change: Long, val decimals: Int)
+data class Quote(val symbol: String, val kind: QuoteKind, val price: Long, val change: Long, val decimals: Int, val recent: List<Long>)
 
 enum class QuoteKind { Gold, Nasdaq, Euro, Bitcoin }
