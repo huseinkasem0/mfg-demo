@@ -22,6 +22,16 @@ android {
         versionCode = 2
         versionName = "0.2-demo"
     }
+    signingConfigs {
+        // Demo builds only. One shared key lets a new APK install over the old one.
+        // The store release must use the company's own key, kept out of this repository.
+        getByName("debug") {
+            storeFile = file("demo.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

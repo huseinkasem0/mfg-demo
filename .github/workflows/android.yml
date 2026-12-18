@@ -2,7 +2,12 @@ name: Android
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ["**.md", ".github/workflows/ios.yml"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -15,7 +20,14 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: chmod +x gradlew && ./gradlew :androidApp:assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MFG-Demo-apk
-          path: androidApp/build/outputs/apk/debug/*.apk
+      # A release gives a plain .apk link, so it can be installed straight from a phone.
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp androidApp/build/outputs/apk/debug/*.apk MFG-Demo.apk
+          gh release create "demo-${{ github.run_number }}" MFG-Demo.apk \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "MFG Demo ${{ github.run_number }}" \
+            --notes "Demo with made-up data. Open MFG-Demo.apk on an Android phone to install."
