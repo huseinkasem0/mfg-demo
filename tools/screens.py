@@ -44,7 +44,23 @@ def tap(label, last=False):
             time.sleep(1.5)
             return
         time.sleep(1)
-    problems.append(f"not found: {label}")
+    stop(f"not found: {label}")
+
+
+def stop(problem):
+    """Saves what is on the screen and gives up, since every later step would fail too."""
+    problems.append(problem)
+    shot("99-stopped")
+    finish()
+
+
+def finish():
+    crash = adb("logcat", "-d", "-b", "crash")
+    if "com.hk.mfgdemo" in crash:
+        problems.append("crash:\n" + crash[-4000:])
+    (OUT / "report.txt").write_text("\n".join(problems) or "no problems", encoding="utf-8")
+    print("\n".join(problems) or "no problems")
+    sys.exit(0)
 
 
 def write(label, text, last=False):
@@ -74,7 +90,7 @@ time.sleep(6)
 
 shot("01-login")
 write("رقم الحساب أو البريد", "100234", last=True)
-write("كلمة السر", "demo", last=False)
+write("كلمة السر", "demo", last=True)
 shot("02-login-filled")
 tap("دخول", last=True)
 expect("1,250.00")
@@ -133,10 +149,12 @@ tap("رجوع")
 
 tap("السوق", last=True)
 shot("18-market-news")
+settings = find("الإعدادات", last=True)
 tap("الأسعار")
 shot("19-market-prices")
-tap("الأخبار")
-tap("الإعدادات", last=True)
+# Prices keep moving, so the screen cannot be searched for labels. Use the place found before.
+adb("shell", "input", "tap", *map(str, settings))
+time.sleep(2)
 shot("20-settings")
 tap("English")
 shot("21-settings-english")
@@ -145,8 +163,4 @@ shot("22-home-english")
 tap("Deposit")
 shot("23-deposit-english")
 
-crash = adb("logcat", "-d", "-b", "crash")
-if "com.hk.mfgdemo" in crash:
-    problems.append("crash:\n" + crash[-4000:])
-(OUT / "report.txt").write_text("\n".join(problems) or "no problems", encoding="utf-8")
-print("\n".join(problems) or "no problems")
+finish()
