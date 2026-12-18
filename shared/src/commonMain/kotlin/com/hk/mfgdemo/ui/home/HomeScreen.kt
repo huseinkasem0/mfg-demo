@@ -130,18 +130,22 @@ fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
                 color = MfgColors.Text,
                 modifier = Modifier.padding(top = 8.dp).semantics { heading() },
             )
-            ActionRow(
-                icon = Res.drawable.ic_client,
-                title = stringResource(Res.string.client_transfer),
-                onClick = actions.payClient,
-                note = stringResource(Res.string.client_transfer_note),
-            )
-            ActionRow(
-                icon = Res.drawable.ic_bell,
-                title = stringResource(Res.string.notify),
-                onClick = actions.writeNotice,
-                note = stringResource(Res.string.notify_note),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionTile(
+                    icon = Res.drawable.ic_client,
+                    title = stringResource(Res.string.client_transfer),
+                    note = stringResource(Res.string.client_transfer_note),
+                    onClick = actions.payClient,
+                    modifier = Modifier.weight(1f),
+                )
+                ActionTile(
+                    icon = Res.drawable.ic_bell,
+                    title = stringResource(Res.string.notify),
+                    note = stringResource(Res.string.notify_note),
+                    onClick = actions.writeNotice,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -252,38 +256,52 @@ private fun PendingStrip(count: Int, onClick: () -> Unit) {
 
 @Composable
 private fun AccountCard(icon: DrawableResource, name: String, note: String, balance: String, modifier: Modifier) {
-    Column(modifier.surface().padding(16.dp)) {
-        IconBadge(icon, size = 40)
-        Text(
-            text = balance,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MfgColors.Text,
-            maxLines = 1,
-            modifier = Modifier.padding(top = 14.dp),
-        )
-        Text(name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-        Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+    Column(modifier.surface().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(icon, size = 40)
+            Column {
+                Text(name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text, maxLines = 1)
+                Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+            }
+        }
+        Text(balance, style = MaterialTheme.typography.headlineSmall, color = MfgColors.Text, maxLines = 1)
     }
 }
 
 @Composable
-private fun ActionRow(icon: DrawableResource, title: String, onClick: () -> Unit, note: String? = null) {
+private fun ActionRow(icon: DrawableResource, title: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .pressable(onClick)
             .surface()
-            .heightIn(min = 68.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconBadge(icon)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-            if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MfgColors.Text,
+            modifier = Modifier.weight(1f),
+        )
         Chevron(MfgColors.TextMuted)
+    }
+}
+
+@Composable
+private fun ActionTile(icon: DrawableResource, title: String, note: String, onClick: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier = modifier.pressable(onClick).surface().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        IconBadge(icon, size = 40)
+        Column {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
+            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+        }
     }
 }
 

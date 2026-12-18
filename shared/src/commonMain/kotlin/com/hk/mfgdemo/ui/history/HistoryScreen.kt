@@ -130,7 +130,12 @@ private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () 
             }
             Column(Modifier.weight(1f)) {
                 Text(transaction.label(), style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-                Text(transaction.day.label(), style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+                // The day is already the heading above, so this line says something else.
+                Text(
+                    text = if (transaction.day == TransactionDay.JustNow) transaction.day.label() else transaction.account.label(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MfgColors.TextMuted,
+                )
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
