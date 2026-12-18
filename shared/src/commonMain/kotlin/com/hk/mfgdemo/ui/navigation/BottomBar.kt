@@ -1,13 +1,12 @@
 package com.hk.mfgdemo.ui.navigation
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,9 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -39,7 +38,6 @@ import com.hk.mfgdemo.resources.nav_history
 import com.hk.mfgdemo.resources.nav_home
 import com.hk.mfgdemo.resources.nav_market
 import com.hk.mfgdemo.resources.nav_settings
-import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -61,74 +59,63 @@ fun NavHostController.openTab(tab: Tab) {
     }
 }
 
-/** Shown on the four main pages only. */
+/** Room that a main page leaves at its end, so the last row is not under the bar. */
+val BottomBarSpace = 120.dp
+
+/** Shown on the four main pages only. The open page shows its name, the others only their icon. */
 @Composable
-fun BottomBar(navController: NavHostController) {
+fun BottomBar(navController: NavHostController, modifier: Modifier = Modifier) {
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route
     if (Tab.entries.none { it.route == currentRoute }) return
 
-    Row(
-        modifier = Modifier
+    Box(
+        modifier = modifier
             .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(MfgColors.Background.copy(alpha = 0f), MfgColors.Background)))
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-            .surface(radius = 28)
-            .selectableGroup(),
+            .padding(top = 28.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Tab.entries.forEach { tab ->
-            TabItem(
-                tab = tab,
-                selected = tab.route == currentRoute,
-                onClick = { navController.openTab(tab) },
-                modifier = Modifier.weight(1f),
-            )
+        Row(
+            modifier = Modifier
+                .background(MfgColors.Chip, CircleShape)
+                .padding(6.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Tab.entries.forEach { tab ->
+                TabItem(tab, selected = tab.route == currentRoute, onClick = { navController.openTab(tab) })
+            }
         }
     }
 }
 
 @Composable
-private fun TabItem(tab: Tab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val pill by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow))
-    val iconColor by animateColorAsState(if (selected) MfgColors.OnYellow else MfgColors.TextMuted)
+private fun TabItem(tab: Tab, selected: Boolean, onClick: () -> Unit) {
+    val fill by animateColorAsState(if (selected) MfgColors.Yellow else MfgColors.Yellow.copy(alpha = 0f))
+    val color by animateColorAsState(if (selected) MfgColors.OnYellow else MfgColors.TextMuted)
+    val label = stringResource(tab.label)
 
-    Column(
-        modifier = modifier
-            .selectable(
-                selected = selected,
-                interactionSource = null,
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick,
-            )
-            .heightIn(min = 70.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(fill)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(width = 56.dp, height = 32.dp), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .graphicsLayer {
-                        scaleX = 0.5f + 0.5f * pill
-                        alpha = pill.coerceIn(0f, 1f)
-                    }
-                    .background(MfgColors.Yellow, RoundedCornerShape(16.dp)),
-            )
-            // The label below says the same thing, so the icon stays silent for screen readers.
-            Icon(
-                painter = painterResource(tab.icon),
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-        Text(
-            text = stringResource(tab.label),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) MfgColors.Text else MfgColors.TextMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Icon(
+            painter = painterResource(tab.icon),
+            contentDescription = if (selected) null else label,
+            tint = color,
+            modifier = Modifier.size(23.dp),
         )
+        if (selected) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
+        }
     }
 }

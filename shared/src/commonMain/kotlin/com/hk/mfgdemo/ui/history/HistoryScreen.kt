@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +49,6 @@ import com.hk.mfgdemo.ui.components.FilterChips
 import com.hk.mfgdemo.ui.components.IconBadge
 import com.hk.mfgdemo.ui.components.LabelledField
 import com.hk.mfgdemo.ui.components.PageScaffold
-import com.hk.mfgdemo.ui.components.surface
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.format.signedAmount
@@ -90,9 +88,8 @@ fun HistoryScreen(accounts: AccountsState) {
                 color = MfgColors.TextMuted,
                 modifier = Modifier.semantics { heading() },
             )
-            Column(Modifier.fillMaxWidth().surface()) {
-                ofDay.forEachIndexed { index, transaction ->
-                    if (index > 0) HorizontalDivider(Modifier.padding(start = 74.dp), color = MfgColors.CardEdge)
+            Column(Modifier.fillMaxWidth()) {
+                ofDay.forEach { transaction ->
                     TransactionRow(
                         transaction = transaction,
                         open = transaction.id == openId,
@@ -113,11 +110,11 @@ private fun TransactionFilter.title(): StringResource = when (this) {
 }
 
 @Composable
-private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () -> Unit) {
+fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () -> Unit, amountHidden: Boolean = false) {
     val incoming = transaction.type == TransactionType.Deposit
     val pending = transaction.status == TransactionStatus.Pending
 
-    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).animateContentSize().padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).animateContentSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -145,7 +142,7 @@ private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () 
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = transaction.signedAmount(),
+                    text = if (amountHidden) "••••" else transaction.signedAmount(),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (incoming) MfgColors.Profit else MfgColors.Text,
                 )
@@ -170,7 +167,7 @@ private fun TransactionRow(transaction: Transaction, open: Boolean, onClick: () 
 
 @Composable
 private fun DetailLine(name: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(start = 58.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start = 62.dp)) {
         Text(name, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.labelMedium, color = MfgColors.Text)
     }

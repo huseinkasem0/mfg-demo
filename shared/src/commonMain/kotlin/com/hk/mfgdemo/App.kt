@@ -2,14 +2,13 @@ package com.hk.mfgdemo
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.hk.mfgdemo.localization.AppLanguage
@@ -32,8 +31,7 @@ fun App() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MfgColors.Background)
-                    .statusBarsPadding(),
+                    .background(MfgColors.Background),
             ) {
                 if (signedIn) {
                     SignedInApp(
@@ -57,14 +55,15 @@ private fun SignedInApp(
 ) {
     val navController = rememberNavController()
 
-    Column(Modifier.fillMaxSize()) {
+    // Pages run under the floating bar, and fade out behind it.
+    Box(Modifier.fillMaxSize()) {
         AppNavHost(
             navController = navController,
             language = language,
             onLanguageChange = onLanguageChange,
             onSignOut = onSignOut,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxSize(),
         )
-        BottomBar(navController)
+        BottomBar(navController, Modifier.align(Alignment.BottomCenter))
     }
 }

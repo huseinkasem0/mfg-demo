@@ -101,4 +101,24 @@
     <string name="reset_demo">إرجاع الأرصدة كما كانت</string>
     <string name="reset_done">رجعت الأرصدة كما كانت</string>
     <string name="home_chart">رصيدك خلال آخر 13 يوم</string>
+    <string name="home_accounts">حساباتك</string>
+    <string name="home_recent">آخر الحركات</string>
+    <string name="see_all">الكل</string>
+    <string name="action_move">تحويل</string>
+    <string name="action_client">لزبون</string>
+    <string name="action_notice">إشعار</string>
+    <string name="key_delete">امسح</string>
+    <string name="next">متابعة</string>
+    <string name="slide">مرّر للتأكيد</string>
+    <string name="review">راجع قبل الإرسال</string>
+    <string name="row_amount">المبلغ</string>
+    <string name="pick_account">اختر الحساب</string>
+    <string name="sheet_phone">رقم الموبايل على Whish</string>
+    <plurals name="days_ago">
+        <item quantity="one">قبل يوم</item>
+        <item quantity="two">قبل يومين</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يوماً</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
 </resources>

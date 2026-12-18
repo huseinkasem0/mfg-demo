@@ -38,6 +38,10 @@ data class MoneyForm(
 
     fun problem(accounts: AccountsState): RequestProblem? = request.findProblem(accounts)
 
+    /** Only what is wrong with the amount itself. The rest is asked for on the confirmation sheet. */
+    fun amountProblem(accounts: AccountsState): RequestProblem? =
+        problem(accounts)?.takeIf { it == RequestProblem.NoAmount || it == RequestProblem.NotEnoughBalance }
+
     fun balanceAfter(accounts: AccountsState): Money {
         val balance = accounts.account(account).balance
         return if (kind == FormKind.Deposit) balance + amount else balance - amount

@@ -126,7 +126,7 @@ fun AnimatedCheck(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { tick.animateTo(1f, tween(450, delayMillis = 180, easing = FastOutSlowInEasing)) }
 
     Canvas(modifier.size(104.dp).scale(tile.value)) {
-        drawRoundRect(MfgColors.Yellow, cornerRadius = CornerRadius(size.width * 0.34f))
+        drawCircle(MfgColors.OnYellow)
         val full = Path().apply {
             moveTo(size.width * 0.29f, size.height * 0.52f)
             lineTo(size.width * 0.44f, size.height * 0.67f)
@@ -135,7 +135,7 @@ fun AnimatedCheck(modifier: Modifier = Modifier) {
         val measure = PathMeasure().apply { setPath(full, false) }
         val drawn = Path()
         measure.getSegment(0f, measure.length * tick.value, drawn, true)
-        drawPath(drawn, MfgColors.OnYellow, style = Stroke(size.width * 0.085f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(drawn, MfgColors.Yellow, style = Stroke(size.width * 0.085f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

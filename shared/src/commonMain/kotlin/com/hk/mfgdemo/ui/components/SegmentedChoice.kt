@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +33,7 @@ fun <T> SegmentedChoice(
 ) {
     Row(
         modifier = modifier
-            .background(container, RoundedCornerShape(14.dp))
+            .background(container, CircleShape)
             .padding(3.dp)
             .selectableGroup(),
     ) {
@@ -43,7 +43,7 @@ fun <T> SegmentedChoice(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = (if (fillWidth) Modifier.weight(1f) else Modifier)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(CircleShape)
                     .background(fill)
                     .selectable(
                         selected = isSelected,

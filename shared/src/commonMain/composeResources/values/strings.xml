@@ -101,4 +101,21 @@
     <string name="reset_demo">Reset the demo</string>
     <string name="reset_done">Balances are back to the start</string>
     <string name="home_chart">Balance over the last 13 days</string>
+    <string name="home_accounts">Accounts</string>
+    <string name="home_recent">Latest activity</string>
+    <string name="see_all">See all</string>
+    <string name="action_move">Move</string>
+    <string name="action_client">Client</string>
+    <string name="action_notice">Notice</string>
+    <string name="key_delete">Delete</string>
+    <string name="next">Continue</string>
+    <string name="slide">Slide to confirm</string>
+    <string name="review">Check before you send</string>
+    <string name="row_amount">Amount</string>
+    <string name="pick_account">Choose an account</string>
+    <string name="sheet_phone">Phone for Whish</string>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

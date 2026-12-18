@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,18 +24,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.demo_label
+import com.hk.mfgdemo.ui.motion.StatusBarIcons
+import com.hk.mfgdemo.ui.navigation.BottomBarSpace
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.stringResource
 
 /** A page with its title, the demo label and scrolling content. */
 @Composable
 fun PageScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
+    StatusBarIcons(dark = false)
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarSpace),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -60,8 +67,8 @@ fun DemoLabel(background: Color, color: Color, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelMedium,
         color = color,
         modifier = modifier
-            .background(background, RoundedCornerShape(10.dp))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .background(background, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }
 

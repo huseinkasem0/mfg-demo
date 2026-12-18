@@ -6,7 +6,7 @@ import com.hk.mfgdemo.domain.model.AccountKind
 import com.hk.mfgdemo.domain.model.Client
 import com.hk.mfgdemo.domain.model.Currency
 import com.hk.mfgdemo.domain.model.Money
-import com.hk.mfgdemo.domain.model.cleanAmountInput
+import com.hk.mfgdemo.domain.model.pressAmountKey
 import com.hk.mfgdemo.domain.model.cleanPhone
 import com.hk.mfgdemo.domain.model.other
 import com.hk.mfgdemo.domain.repo.AccountRepository
@@ -32,8 +32,10 @@ class MoneyFormViewModel(
     val accounts = repository.state
     val clients = repository.clients
 
-    fun onAmountChange(text: String) =
-        mutableForm.update { it.copy(amountText = cleanAmountInput(text, Currency.USD)) }
+    fun onKey(key: Char) =
+        mutableForm.update { it.copy(amountText = pressAmountKey(it.amountText, key, Currency.USD)) }
+
+    fun onAmountClear() = mutableForm.update { it.copy(amountText = "") }
 
     fun onAmountPick(amount: Money) = mutableForm.update { it.copy(amountText = amount.toInputText()) }
 

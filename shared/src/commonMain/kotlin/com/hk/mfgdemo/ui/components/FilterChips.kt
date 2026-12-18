@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +35,8 @@ fun <T> FilterChips(options: List<T>, selected: T, label: @Composable (T) -> Str
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (isSelected) MfgColors.Selected else MfgColors.Card)
+                    .clip(CircleShape)
+                    .background(if (isSelected) MfgColors.Text else MfgColors.Card)
                     .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 16.dp),
@@ -44,7 +44,7 @@ fun <T> FilterChips(options: List<T>, selected: T, label: @Composable (T) -> Str
                 Text(
                     text = label(option),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) MfgColors.Yellow else MfgColors.Text,
+                    color = if (isSelected) MfgColors.OnYellow else MfgColors.Text,
                 )
             }
         }

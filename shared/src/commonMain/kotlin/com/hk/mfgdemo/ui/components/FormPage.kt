@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.back
 import com.hk.mfgdemo.resources.ic_back
+import com.hk.mfgdemo.ui.motion.StatusBarIcons
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -43,7 +45,8 @@ fun FormPage(
     // The arrow is drawn for left to right, so it is mirrored in Arabic.
     val arrowScale = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
 
-    Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+    StatusBarIcons(dark = false)
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 20.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

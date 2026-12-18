@@ -109,7 +109,7 @@ private fun News() {
 @Composable
 private fun EventRow(event: MarketEvent) {
     Row(
-        modifier = Modifier.fillMaxWidth().surface().padding(16.dp),
+        modifier = Modifier.fillMaxWidth().surface().padding(18.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column {
@@ -160,7 +160,7 @@ private fun Prices() {
 private fun QuoteRow(quote: Quote) {
     val up = quote.change >= 0
     Row(
-        modifier = Modifier.fillMaxWidth().surface().heightIn(min = 84.dp).padding(16.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

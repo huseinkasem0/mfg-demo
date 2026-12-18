@@ -6,6 +6,7 @@ import com.hk.mfgdemo.domain.model.cleanAmountInput
 import com.hk.mfgdemo.domain.model.cleanPhone
 import com.hk.mfgdemo.domain.model.isValidPhone
 import com.hk.mfgdemo.domain.model.parseAmount
+import com.hk.mfgdemo.domain.model.pressAmountKey
 import com.hk.mfgdemo.domain.model.usd
 import com.hk.mfgdemo.ui.format.format
 import com.hk.mfgdemo.ui.format.toInputText
@@ -58,5 +59,16 @@ class MoneyTest {
         assertEquals("70123456", cleanPhone("٧٠ ١٢٣ ٤٥٦"))
         assertTrue(isValidPhone("70123456"))
         assertFalse(isValidPhone("70123"))
+    }
+
+    @Test
+    fun typesOnTheKeypad() {
+        fun keys(keys: String) = keys.fold("") { text, key -> pressAmountKey(text, key, Currency.USD) }
+        assertEquals("125.5", keys("125.5"))
+        assertEquals("5", keys("05"))
+        assertEquals("0.25", keys(".25"))
+        assertEquals("1.23", keys("1..239"))
+        assertEquals("12", keys("125<"))
+        assertEquals("", keys("1<<"))
     }
 }

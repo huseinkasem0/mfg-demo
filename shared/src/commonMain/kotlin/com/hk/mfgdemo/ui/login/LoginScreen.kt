@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import com.hk.mfgdemo.ui.components.AppButton
 import com.hk.mfgdemo.ui.components.LabelledField
 import com.hk.mfgdemo.ui.components.Skyline
 import com.hk.mfgdemo.ui.format.label
+import com.hk.mfgdemo.ui.motion.StatusBarIcons
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -59,26 +61,26 @@ fun LoginScreen(onSignIn: () -> Unit) {
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
+    StatusBarIcons(dark = true)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .navigationBarsPadding()
+            .background(MfgColors.Yellow)
             .imePadding()
-            .verticalScroll(rememberScrollState()),
+            .fillMaxHeight(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp)
-                .clip(RoundedCornerShape(34.dp))
-                .background(MfgColors.Yellow)
-                .padding(start = 24.dp, end = 24.dp, top = 28.dp),
+                .statusBarsPadding()
+                .padding(start = 24.dp, end = 24.dp, top = 24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Image(
                 painter = painterResource(Res.drawable.logo_dark),
                 contentDescription = "MFG Invest",
-                modifier = Modifier.size(width = 120.dp, height = 104.dp),
+                modifier = if (keyboardOpen) Modifier.size(width = 64.dp, height = 56.dp) else Modifier.size(width = 120.dp, height = 104.dp),
             )
             Text(
                 text = stringResource(Res.string.login_title),
@@ -91,13 +93,19 @@ fun LoginScreen(onSignIn: () -> Unit) {
             AnimatedVisibility(visible = !keyboardOpen) {
                 Skyline(
                     values = LoginBars,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(120.dp),
+                    modifier = Modifier.fillMaxWidth().height(170.dp),
                 )
             }
-            if (keyboardOpen) Spacer(Modifier.height(4.dp))
+            if (keyboardOpen) Spacer(Modifier.height(16.dp))
         }
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .background(MfgColors.Background, RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp))
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             LabelledField(

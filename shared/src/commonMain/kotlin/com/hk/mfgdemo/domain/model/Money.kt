@@ -69,6 +69,17 @@ fun cleanAmountInput(raw: String, currency: Currency): String {
     return result.toString()
 }
 
+const val DELETE_KEY = '<'
+
+/** What the amount becomes after a key on the in-app keypad is pressed. */
+fun pressAmountKey(text: String, key: Char, currency: Currency): String = when {
+    key == DELETE_KEY -> text.dropLast(1)
+    // "05" means nothing, so the first real digit takes the place of a lone zero.
+    text == "0" && key in '0'..'9' -> key.toString()
+    key == '.' && '.' in text -> text
+    else -> cleanAmountInput(text + key, currency)
+}
+
 /** Reads text that came from [cleanAmountInput]. Returns null when there is no amount yet. */
 fun parseAmount(text: String, currency: Currency): Money? {
     if (text.isEmpty()) return null
