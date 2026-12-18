@@ -1,0 +1,83 @@
+package com.hk.mfgdemo.ui.navigation
+
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.hk.mfgdemo.AppContainer
+import com.hk.mfgdemo.localization.AppLanguage
+import com.hk.mfgdemo.ui.cash.FormKind
+import com.hk.mfgdemo.ui.cash.MoneyFormScreen
+import com.hk.mfgdemo.ui.history.HistoryScreen
+import com.hk.mfgdemo.ui.home.HomeActions
+import com.hk.mfgdemo.ui.home.HomeScreen
+import com.hk.mfgdemo.ui.market.MarketScreen
+import com.hk.mfgdemo.ui.settings.SettingsScreen
+
+private val FormKind.route: String
+    get() = when (this) {
+        FormKind.Deposit -> "cash/in"
+        FormKind.Withdraw -> "cash/out"
+        FormKind.Internal -> "transfer/internal"
+    }
+
+@Composable
+fun AppNavHost(
+    navController: NavHostController,
+    language: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onSignOut: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accounts by AppContainer.accounts.state.collectAsStateWithLifecycle()
+    val openForm: (FormKind) -> Unit = { kind ->
+        navController.navigate(kind.route) { launchSingleTop = true }
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = Tab.Home.route,
+        modifier = modifier,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+    ) {
+        composable(Tab.Home.route) {
+            HomeScreen(
+                accounts = accounts,
+                actions = HomeActions(
+                    deposit = { openForm(FormKind.Deposit) },
+                    withdraw = { openForm(FormKind.Withdraw) },
+                    moveMoney = { openForm(FormKind.Internal) },
+                    openHistory = { navController.openTab(Tab.History) },
+                ),
+            )
+        }
+        composable(Tab.Market.route) { MarketScreen() }
+        composable(Tab.History.route) { HistoryScreen(accounts) }
+        composable(Tab.Settings.route) { SettingsScreen(language, onLanguageChange, onSignOut) }
+
+        FormKind.entries.forEach { kind ->
+            composable(kind.route) {
+                MoneyFormScreen(
+                    kind = kind,
+                    onBack = { navController.popBackStack(Tab.Home.route, inclusive = false) },
+                    onSwitchKind = { next ->
+                        navController.navigate(next.route) {
+                            popUpTo(kind.route) { inclusive = true }
+                        }
+                    },
+                    onOpenHistory = {
+                        // Drop the finished form first, so Back does not return to it.
+                        navController.popBackStack(Tab.Home.route, inclusive = false)
+                        navController.openTab(Tab.History)
+                    },
+                )
+            }
+        }
+    }
+}
