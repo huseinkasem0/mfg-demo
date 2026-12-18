@@ -27,18 +27,23 @@ def nodes():
     return []
 
 
-def find(label, last=False):
+def bounds(label, last=False, exact=False):
     """The first or last node whose text or description contains the label."""
-    hits = [n for n in nodes() if label in n.get("text", "") or label in n.get("content-desc", "")]
-    if not hits:
-        return None
-    left, top, right, bottom = map(int, re.findall(r"\d+", hits[-1 if last else 0].get("bounds")))
-    return (left + right) // 2, (top + bottom) // 2
+    def fits(text):
+        return text == label if exact else label in text
+
+    hits = [n for n in nodes() if fits(n.get("text", "")) or fits(n.get("content-desc", ""))]
+    return tuple(map(int, re.findall(r"\d+", hits[-1 if last else 0].get("bounds")))) if hits else None
 
 
-def tap(label, last=False):
+def find(label, last=False, exact=False):
+    box = bounds(label, last, exact)
+    return ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2) if box else None
+
+
+def tap(label, last=False, exact=False):
     for _ in range(5):
-        point = find(label, last)
+        point = find(label, last, exact)
         if point:
             adb("shell", "input", "tap", *map(str, point))
             time.sleep(1.5)
@@ -70,6 +75,22 @@ def write(label, text, last=False):
     time.sleep(1)
 
 
+def keys(text):
+    for key in text:
+        tap(key, exact=True)
+
+
+def slide(label="مرّر للتأكيد"):
+    """Drags the thumb from the right, the way Arabic reads."""
+    box = bounds(label)
+    if not box:
+        stop(f"not found: {label}")
+    left, top, right, bottom = box
+    y = (top + bottom) // 2
+    adb("shell", "input", "swipe", str(right - 90), str(y), str(left + 40), str(y), "600")
+    time.sleep(1.5)
+
+
 def shot(name):
     time.sleep(1)
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
@@ -96,11 +117,22 @@ tap("دخول", last=True)
 expect("1,250.00")
 shot("03-home")
 
+adb("shell", "input", "swipe", "540", "1900", "540", "700", "500")
+shot("03b-home-scrolled")
+adb("shell", "input", "swipe", "540", "700", "540", "2000", "400")
+time.sleep(1)
+
 tap("إيداع")
 shot("04-deposit-empty")
-tap("$100")
+keys("100")
 shot("05-deposit")
-tap("أودع")
+tap("حساب MT5")
+shot("05b-accounts")
+tap("حساب MT5", last=True)
+tap("متابعة")
+shot("05c-review")
+slide()
+expect("وصل طلبك")
 shot("06-deposit-sent")
 adb("shell", "input", "keyevent", "4")
 shot("07-home-pending")
@@ -108,40 +140,43 @@ tap("الحركات", last=True)
 shot("07b-history-pending")
 tap("الرئيسية", last=True)
 time.sleep(12)
-expect("1,350.00")
+expect("1,350")
 shot("08-home-after-deposit")
 
-tap("سحب")
+tap("سحب", exact=True)
 tap("50%")
-shot("09-withdraw-no-phone")
-write("رقم الموبايل للاستلام", "70000000", last=True)
-shot("10-withdraw")
-tap("اسحب")
+shot("09-withdraw")
+tap("متابعة")
+shot("10-withdraw-review")
+tap("رقم الموبايل", last=True)
+adb("shell", "input", "text", "70000000")
+shot("11-withdraw-phone")
+slide()
 expect("وصل طلبك")
-shot("11-withdraw-sent")
+shot("12-withdraw-sent")
 tap("عرض الحركات")
 tap("الرئيسية", last=True)
 
-tap("تحويل بين حساباتك")
+tap("تحويل", exact=True)
 tap("اعكس الاتجاه")
 tap("25%")
-shot("12-internal")
+shot("13-internal")
 tap("رجوع")
 
-tap("تحويل لزبون")
-shot("13-client-pick")
+tap("لزبون", exact=True)
+shot("14-client-pick")
 tap("زبون تجريبي 2")
 tap("25%")
-shot("14-client")
-tap("حوّل")
+tap("متابعة")
+shot("15-client-review")
+slide()
 expect("تم التحويل")
-shot("15-client-sent")
 tap("عرض الحركات")
 tap("تحويل إلى")
 shot("16-history")
 tap("الرئيسية", last=True)
 
-tap("إرسال إشعار")
+tap("إشعار", exact=True)
 write("العنوان", "MFG Invest", last=True)
 write("نص الإشعار", "New offer today", last=True)
 tap("أرسل إلى")

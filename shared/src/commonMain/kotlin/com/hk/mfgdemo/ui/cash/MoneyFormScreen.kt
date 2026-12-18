@@ -61,12 +61,17 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hk.mfgdemo.AppContainer
+import com.hk.mfgdemo.domain.model.Account
+import com.hk.mfgdemo.domain.model.AccountKind
 import com.hk.mfgdemo.domain.model.AccountsState
 import com.hk.mfgdemo.domain.model.Client
 import com.hk.mfgdemo.domain.model.Money
+import com.hk.mfgdemo.domain.model.RequestProblem
 import com.hk.mfgdemo.domain.model.Transaction
 import com.hk.mfgdemo.domain.model.TransactionStatus
+import com.hk.mfgdemo.domain.model.other
 import com.hk.mfgdemo.domain.model.search
 import com.hk.mfgdemo.domain.model.usd
 import com.hk.mfgdemo.resources.Res
@@ -125,6 +130,8 @@ import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.motion.StatusBarIcons
 import com.hk.mfgdemo.ui.motion.prefersReducedMotion
 import com.hk.mfgdemo.ui.theme.MfgColors
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
