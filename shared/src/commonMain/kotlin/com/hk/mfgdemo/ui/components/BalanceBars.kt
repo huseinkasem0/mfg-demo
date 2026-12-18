@@ -16,13 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.hk.mfgdemo.ui.motion.rememberReveal
-import com.hk.mfgdemo.ui.theme.MfgColors
+import com.hk.mfgdemo.ui.theme.BarPaint
 
 /**
  * The logo's bars as the balance of each day, oldest first. Slide a finger along them to look at a day.
@@ -34,6 +35,8 @@ fun BalanceBars(
     selected: Int,
     onSelect: (Int) -> Unit,
     description: String,
+    bar: BarPaint,
+    selectedBar: BarPaint,
     modifier: Modifier = Modifier,
 ) {
     val reveal = rememberReveal(1000)
@@ -77,9 +80,18 @@ fun BalanceBars(
             val delay = index.toFloat() / heights.size * 0.5f
             val grown = ((reveal - delay) / 0.5f).coerceIn(0f, 1f)
             val height = (size.height * share * grown).coerceAtLeast(barWidth.coerceAtMost(size.height))
+            val paint = if (index == selected) selectedBar else bar
+            val left = slot * index + (slot - barWidth) / 2
             drawRoundRect(
-                color = if (index == selected) MfgColors.OnYellow else MfgColors.YellowDeep,
-                topLeft = Offset(slot * index + (slot - barWidth) / 2, size.height - height),
+                brush = Brush.horizontalGradient(
+                    0f to paint.middle,
+                    0.3f to paint.light,
+                    0.65f to paint.middle,
+                    1f to paint.shade,
+                    startX = left,
+                    endX = left + barWidth,
+                ),
+                topLeft = Offset(left, size.height - height),
                 size = Size(barWidth, height),
                 cornerRadius = CornerRadius(barWidth / 2),
             )

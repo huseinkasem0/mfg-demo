@@ -118,4 +118,7 @@
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <string name="settings_look">Look</string>
+    <string name="look_day">Gold</string>
+    <string name="look_night">Night</string>
 </resources>

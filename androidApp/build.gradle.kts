@@ -19,8 +19,8 @@ android {
         applicationId = "com.hk.mfgdemo"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 4
-        versionName = "0.4-demo"
+        versionCode = 5
+        versionName = "0.5-demo"
     }
     signingConfigs {
         // Demo builds only. One shared key lets a new APK install over the old one.
@@ -30,6 +30,15 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+    }
+    buildTypes {
+        // The demo is handed out as a release build: debug builds of Compose run visibly slower.
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     packaging {

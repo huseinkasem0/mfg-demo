@@ -121,4 +121,7 @@
         <item quantity="many">قبل %1$d يوماً</item>
         <item quantity="other">قبل %1$d يوم</item>
     </plurals>
+    <string name="settings_look">المظهر</string>
+    <string name="look_day">ذهبي</string>
+    <string name="look_night">ليلي</string>
 </resources>

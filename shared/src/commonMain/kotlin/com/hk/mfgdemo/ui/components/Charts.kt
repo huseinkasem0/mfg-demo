@@ -27,47 +27,9 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.hk.mfgdemo.ui.motion.prefersReducedMotion
-import com.hk.mfgdemo.ui.motion.rememberReveal
 import com.hk.mfgdemo.ui.theme.MfgColors
-
-/**
- * The bars of the company logo, used as a chart. Heights start from zero, so they compare honestly.
- * The last bar is now, and it is drawn in [lastColor].
- */
-@Composable
-fun Skyline(
-    values: List<Long>,
-    modifier: Modifier = Modifier,
-    color: Color = MfgColors.YellowDeep,
-    lastColor: Color = MfgColors.OnYellow,
-    description: String? = null,
-) {
-    val reveal = rememberReveal(900)
-    val semantics = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
-
-    Canvas(modifier.then(semantics)) {
-        if (values.isEmpty()) return@Canvas
-        val highest = values.max().coerceAtLeast(1)
-        val slot = size.width / values.size
-        val barWidth = slot * 0.62f
-        values.forEachIndexed { index, value ->
-            // Each bar starts a little after the one before it.
-            val delay = index.toFloat() / values.size * 0.5f
-            val grown = ((reveal - delay) / 0.5f).coerceIn(0f, 1f)
-            val height = size.height * (value.toFloat() / highest) * grown
-            drawRoundRect(
-                color = if (index == values.lastIndex) lastColor else color,
-                topLeft = Offset(slot * index + (slot - barWidth) / 2, size.height - height),
-                size = Size(barWidth, height),
-                cornerRadius = CornerRadius(barWidth / 4),
-            )
-        }
-    }
-}
 
 /** A small line of recent prices. It shows direction only, so it carries no scale. */
 @Composable

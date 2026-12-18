@@ -31,9 +31,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.ic_history
+import com.hk.mfgdemo.resources.ic_history_fill
 import com.hk.mfgdemo.resources.ic_home
+import com.hk.mfgdemo.resources.ic_home_fill
 import com.hk.mfgdemo.resources.ic_market
+import com.hk.mfgdemo.resources.ic_market_fill
 import com.hk.mfgdemo.resources.ic_settings
+import com.hk.mfgdemo.resources.ic_settings_fill
 import com.hk.mfgdemo.resources.nav_history
 import com.hk.mfgdemo.resources.nav_home
 import com.hk.mfgdemo.resources.nav_market
@@ -44,11 +48,11 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-enum class Tab(val route: String, val label: StringResource, val icon: DrawableResource) {
-    Home("home", Res.string.nav_home, Res.drawable.ic_home),
-    Market("market", Res.string.nav_market, Res.drawable.ic_market),
-    History("history", Res.string.nav_history, Res.drawable.ic_history),
-    Settings("settings", Res.string.nav_settings, Res.drawable.ic_settings),
+enum class Tab(val route: String, val label: StringResource, val icon: DrawableResource, val openIcon: DrawableResource) {
+    Home("home", Res.string.nav_home, Res.drawable.ic_home, Res.drawable.ic_home_fill),
+    Market("market", Res.string.nav_market, Res.drawable.ic_market, Res.drawable.ic_market_fill),
+    History("history", Res.string.nav_history, Res.drawable.ic_history, Res.drawable.ic_history_fill),
+    Settings("settings", Res.string.nav_settings, Res.drawable.ic_settings, Res.drawable.ic_settings_fill),
 }
 
 fun NavHostController.openTab(tab: Tab) {
@@ -109,7 +113,7 @@ private fun TabItem(tab: Tab, selected: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(tab.icon),
+            painter = painterResource(if (selected) tab.openIcon else tab.icon),
             contentDescription = if (selected) null else label,
             tint = color,
             modifier = Modifier.size(23.dp),

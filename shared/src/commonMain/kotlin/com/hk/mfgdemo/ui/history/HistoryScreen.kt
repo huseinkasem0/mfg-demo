@@ -70,6 +70,7 @@ fun HistoryScreen(accounts: AccountsState) {
             value = query,
             onValueChange = { query = it },
             followTextDirection = true,
+            labelInside = true,
         )
         FilterChips(
             options = TransactionFilter.entries,

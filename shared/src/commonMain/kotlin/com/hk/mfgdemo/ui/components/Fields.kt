@@ -47,13 +47,14 @@ fun LabelledField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     followTextDirection: Boolean = false,
     singleLine: Boolean = true,
+    labelInside: Boolean = false,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     val edge by animateColorAsState(if (focused) MfgColors.Yellow else MfgColors.Yellow.copy(alpha = 0f))
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+        if (!labelInside) Text(label, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -83,7 +84,12 @@ fun LabelledField(
                         if (prefix != null) {
                             Text(prefix, style = MaterialTheme.typography.titleMedium, color = MfgColors.TextMuted)
                         }
-                        Box(Modifier.weight(1f)) { field() }
+                        Box(Modifier.weight(1f)) {
+                            if (labelInside && value.isEmpty()) {
+                                Text(label, style = MaterialTheme.typography.bodyLarge, color = MfgColors.TextMuted, maxLines = 1)
+                            }
+                            field()
+                        }
                     }
                 }
             },

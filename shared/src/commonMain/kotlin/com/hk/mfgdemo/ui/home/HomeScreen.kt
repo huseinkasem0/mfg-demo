@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,10 +38,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
@@ -50,6 +55,8 @@ import com.hk.mfgdemo.resources.Res
 import com.hk.mfgdemo.resources.action_client
 import com.hk.mfgdemo.resources.action_move
 import com.hk.mfgdemo.resources.action_notice
+import com.hk.mfgdemo.resources.card_mt5
+import com.hk.mfgdemo.resources.card_wallet
 import com.hk.mfgdemo.resources.days_ago
 import com.hk.mfgdemo.resources.deposit
 import com.hk.mfgdemo.resources.home_accounts
@@ -64,12 +71,10 @@ import com.hk.mfgdemo.resources.ic_bell
 import com.hk.mfgdemo.resources.ic_client
 import com.hk.mfgdemo.resources.ic_down
 import com.hk.mfgdemo.resources.ic_eye
+import com.hk.mfgdemo.resources.ic_eye_off
 import com.hk.mfgdemo.resources.ic_history
-import com.hk.mfgdemo.resources.ic_market
 import com.hk.mfgdemo.resources.ic_swap
 import com.hk.mfgdemo.resources.ic_up
-import com.hk.mfgdemo.resources.ic_wallet
-import com.hk.mfgdemo.resources.logo_dark
 import com.hk.mfgdemo.resources.see_all
 import com.hk.mfgdemo.resources.wallet_note
 import com.hk.mfgdemo.resources.withdraw
@@ -86,6 +91,7 @@ import com.hk.mfgdemo.ui.format.leftToRight
 import com.hk.mfgdemo.ui.history.TransactionRow
 import com.hk.mfgdemo.ui.motion.StatusBarIcons
 import com.hk.mfgdemo.ui.navigation.BottomBarSpace
+import com.hk.mfgdemo.ui.theme.LocalLook
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -108,7 +114,8 @@ fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
     val scroll = rememberScrollState()
     val headerEnd = with(LocalDensity.current) { 380.dp.roundToPx() }
     val darkIcons by remember { derivedStateOf { scroll.value < headerEnd } }
-    StatusBarIcons(dark = darkIcons)
+    val look = LocalLook.current
+    StatusBarIcons(dark = darkIcons && look.darkStatusIcons)
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
@@ -129,10 +136,12 @@ fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
             ) {
                 RoundActions(actions)
                 if (accounts.pendingCount > 0) PendingStrip(accounts.pendingCount, actions.openHistory)
-                Column(Modifier.padding(horizontal = 20.dp)) {
-                    SectionTitle(stringResource(Res.string.home_accounts))
-                    AccountRow(Res.drawable.ic_market, accounts.mt5.kind.label(), accounts.mt5.number.orEmpty().leftToRight(), show(accounts.mt5.balance))
-                    AccountRow(Res.drawable.ic_wallet, accounts.wallet.kind.label(), stringResource(Res.string.wallet_note), show(accounts.wallet.balance))
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionTitle(stringResource(Res.string.home_accounts), Modifier.padding(horizontal = 4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AccountCard(Res.drawable.card_mt5, accounts.mt5.kind.label(), accounts.mt5.number.orEmpty().leftToRight(), show(accounts.mt5.balance), actions.moveMoney)
+                        AccountCard(Res.drawable.card_wallet, accounts.wallet.kind.label(), stringResource(Res.string.wallet_note), show(accounts.wallet.balance), actions.withdraw)
+                    }
                 }
                 Column(Modifier.padding(horizontal = 20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,11 +156,19 @@ fun HomeScreen(accounts: AccountsState, actions: HomeActions) {
                 }
             }
         }
+        // Keeps the clock and the battery readable while the page slides under them.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .drawBehind { if (scroll.value > 0) drawRect(if (darkIcons) look.ground else MfgColors.Background) },
+        )
     }
 }
 
 @Composable
 private fun BalanceHeader(accounts: AccountsState, hidden: Boolean, onToggleHidden: () -> Unit, scroll: ScrollState) {
+    val look = LocalLook.current
     val totals = accounts.recentTotals + accounts.total
     var picked by remember { mutableStateOf(-1) }
     val selected = if (picked in totals.indices) picked else totals.lastIndex
@@ -164,10 +181,10 @@ private fun BalanceHeader(accounts: AccountsState, hidden: Boolean, onToggleHidd
             // The header moves slower than the sheet, so the two read as layers.
             .graphicsLayer { translationY = scroll.value * 0.35f }
             .drawBehind {
-                drawRect(MfgColors.Yellow)
+                drawRect(look.ground)
                 drawRect(
                     Brush.radialGradient(
-                        colors = listOf(MfgColors.YellowLight, MfgColors.Yellow.copy(alpha = 0f)),
+                        colors = listOf(look.glow, look.ground.copy(alpha = 0f)),
                         center = Offset(size.width * 0.5f, 0f),
                         radius = size.width * 0.95f,
                     ),
@@ -179,7 +196,7 @@ private fun BalanceHeader(accounts: AccountsState, hidden: Boolean, onToggleHidd
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(Res.drawable.logo_dark),
+                painter = painterResource(look.logo),
                 contentDescription = "MFG Invest",
                 modifier = Modifier.size(width = 60.dp, height = 52.dp),
             )
@@ -187,9 +204,9 @@ private fun BalanceHeader(accounts: AccountsState, hidden: Boolean, onToggleHidd
             DemoLabel(background = MfgColors.OnYellow, color = MfgColors.Yellow)
             IconButton(onClick = onToggleHidden, modifier = Modifier.size(48.dp)) {
                 Icon(
-                    painter = painterResource(Res.drawable.ic_eye),
+                    painter = painterResource(if (hidden) Res.drawable.ic_eye_off else Res.drawable.ic_eye),
                     contentDescription = if (hidden) stringResource(Res.string.home_show) else stringResource(Res.string.home_hide),
-                    tint = MfgColors.OnYellow,
+                    tint = look.text,
                     modifier = Modifier.size(24.dp),
                 )
             }
@@ -197,10 +214,10 @@ private fun BalanceHeader(accounts: AccountsState, hidden: Boolean, onToggleHidd
         Text(
             text = if (daysAgo == 0) stringResource(Res.string.home_total) else pluralStringResource(Res.plurals.days_ago, daysAgo, daysAgo),
             style = MaterialTheme.typography.bodyLarge,
-            color = MfgColors.OnYellow,
+            color = look.text,
             modifier = Modifier.padding(top = 14.dp),
         )
-        BigAmount(if (hidden) null else shown, MfgColors.OnYellow)
+        BigAmount(if (hidden) null else shown, look.text)
         Row(
             modifier = Modifier.background(MfgColors.OnYellow, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -219,6 +236,8 @@ private fun BalanceHeader(accounts: AccountsState, hidden: Boolean, onToggleHidd
             selected = selected,
             onSelect = { picked = if (it == totals.lastIndex) -1 else it },
             description = stringResource(Res.string.home_chart),
+            bar = look.bar,
+            selectedBar = look.todayBar,
             modifier = Modifier.fillMaxWidth().padding(top = 22.dp).height(112.dp),
         )
     }
@@ -281,18 +300,27 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleMedium, color = MfgColors.Text, modifier = modifier.semantics { heading() })
 }
 
+/** An account as a card of its own, with its picture along the bottom. */
 @Composable
-private fun AccountRow(icon: DrawableResource, name: String, note: String, balance: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun RowScope.AccountCard(art: DrawableResource, name: String, note: String, balance: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .pressable(onClick)
+            .height(212.dp)
+            .clip(RoundedCornerShape(28.dp)),
     ) {
-        IconBadge(icon)
-        Column(Modifier.weight(1f)) {
+        Image(
+            painter = painterResource(art),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(name, style = MaterialTheme.typography.labelLarge, color = MfgColors.Text)
-            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted)
+            Text(balance, style = MaterialTheme.typography.headlineSmall, color = MfgColors.Text, maxLines = 1)
+            Text(note, style = MaterialTheme.typography.labelMedium, color = MfgColors.TextMuted, maxLines = 1)
         }
-        Text(balance, style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
     }
 }

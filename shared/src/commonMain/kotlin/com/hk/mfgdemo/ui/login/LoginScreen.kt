@@ -1,13 +1,14 @@
 package com.hk.mfgdemo.ui.login
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +29,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,17 +46,14 @@ import com.hk.mfgdemo.resources.login_hint
 import com.hk.mfgdemo.resources.login_password
 import com.hk.mfgdemo.resources.login_title
 import com.hk.mfgdemo.resources.login_user
-import com.hk.mfgdemo.resources.logo_dark
 import com.hk.mfgdemo.ui.components.AppButton
 import com.hk.mfgdemo.ui.components.LabelledField
-import com.hk.mfgdemo.ui.components.Skyline
 import com.hk.mfgdemo.ui.format.label
 import com.hk.mfgdemo.ui.motion.StatusBarIcons
+import com.hk.mfgdemo.ui.theme.LocalLook
 import com.hk.mfgdemo.ui.theme.MfgColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-private val LoginBars = listOf<Long>(22, 34, 28, 46, 38, 57, 49, 66, 58, 74, 69, 88, 100)
 
 @Composable
 fun LoginScreen(onSignIn: () -> Unit) {
@@ -61,42 +63,53 @@ fun LoginScreen(onSignIn: () -> Unit) {
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
-    StatusBarIcons(dark = true)
+    val art by animateFloatAsState(if (keyboardOpen) 0f else 1f)
+    val look = LocalLook.current
+
+    StatusBarIcons(dark = look.darkStatusIcons)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MfgColors.Yellow)
-            .imePadding()
-            .fillMaxHeight(),
+            .background(look.ground)
+            .imePadding(),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+        Box(
+            // The black sheet covers the last part of the picture, so its round corners show the picture.
+            Modifier.layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height - 36.dp.roundToPx()) { placeable.place(0, 0) }
+            },
         ) {
+            // Decoration only: the bars of the logo, growing.
             Image(
-                painter = painterResource(Res.drawable.logo_dark),
-                contentDescription = "MFG Invest",
-                modifier = if (keyboardOpen) Modifier.size(width = 64.dp, height = 56.dp) else Modifier.size(width = 120.dp, height = 104.dp),
+                painter = painterResource(look.art),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomCenter,
+                modifier = Modifier.matchParentSize().graphicsLayer { alpha = art },
             )
-            Text(
-                text = stringResource(Res.string.login_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MfgColors.OnYellow,
-                modifier = Modifier.semantics { heading() },
-            )
-            // Decoration only: the shape of the logo, growing.
-            // It makes room when the keyboard is open, so the sign-in button stays in view.
-            AnimatedVisibility(visible = !keyboardOpen) {
-                Skyline(
-                    values = LoginBars,
-                    modifier = Modifier.fillMaxWidth().height(170.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                Image(
+                    painter = painterResource(look.logo),
+                    contentDescription = "MFG Invest",
+                    modifier = if (keyboardOpen) Modifier.size(width = 64.dp, height = 56.dp) else Modifier.size(width = 120.dp, height = 104.dp),
                 )
+                Text(
+                    text = stringResource(Res.string.login_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = look.text,
+                    modifier = Modifier.semantics { heading() },
+                )
+                // Room for the bars in the picture. The keyboard takes it, so the sign-in button stays in view.
+                Spacer(Modifier.animateContentSize().height(if (keyboardOpen) 52.dp else 190.dp))
             }
-            if (keyboardOpen) Spacer(Modifier.height(16.dp))
         }
         Column(
             modifier = Modifier

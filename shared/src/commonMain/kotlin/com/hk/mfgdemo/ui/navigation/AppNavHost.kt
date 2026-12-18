@@ -25,6 +25,7 @@ import com.hk.mfgdemo.ui.home.HomeScreen
 import com.hk.mfgdemo.ui.market.MarketScreen
 import com.hk.mfgdemo.ui.notice.NoticeScreen
 import com.hk.mfgdemo.ui.settings.SettingsScreen
+import com.hk.mfgdemo.ui.theme.Look
 
 private const val NOTICE_ROUTE = "notice"
 
@@ -43,6 +44,7 @@ fun AppNavHost(
     navController: NavHostController,
     language: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
+    onLookChange: (Look) -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -83,7 +85,7 @@ fun AppNavHost(
         composable(Tab.Market.route) { MarketScreen() }
         composable(Tab.History.route) { HistoryScreen(accounts) }
         composable(Tab.Settings.route) {
-            SettingsScreen(language, onLanguageChange, AppContainer::resetDemo, onSignOut)
+            SettingsScreen(language, onLanguageChange, onLookChange, AppContainer::resetDemo, onSignOut)
         }
         composable(NOTICE_ROUTE) {
             NoticeScreen(
