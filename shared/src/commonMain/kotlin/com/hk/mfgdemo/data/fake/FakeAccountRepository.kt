@@ -30,7 +30,7 @@ import kotlinx.coroutines.sync.withLock
  */
 class FakeAccountRepository(
     private val scope: CoroutineScope,
-    private val approvalDelayMillis: Long = 6_000,
+    private val approvalDelayMillis: Long = 12_000,
 ) : AccountRepository {
 
     private val mutex = Mutex()
