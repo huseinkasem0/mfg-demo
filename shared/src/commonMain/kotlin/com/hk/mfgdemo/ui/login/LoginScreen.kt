@@ -103,12 +103,12 @@ fun LoginScreen(onSignIn: () -> Unit) {
                 )
                 Text(
                     text = stringResource(Res.string.login_title),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = look.text,
                     modifier = Modifier.semantics { heading() },
                 )
                 // Room for the bars in the picture. The keyboard takes it, so the sign-in button stays in view.
-                Spacer(Modifier.animateContentSize().height(if (keyboardOpen) 52.dp else 190.dp))
+                Spacer(Modifier.animateContentSize().height(if (keyboardOpen) 52.dp else 230.dp))
             }
         }
         Column(

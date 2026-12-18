@@ -546,6 +546,7 @@ private fun ClientScreen(
             value = form.clientQuery,
             onValueChange = onSearch,
             followTextDirection = true,
+            labelInside = true,
         )
         val found = clients.search(form.clientQuery)
         if (found.isEmpty()) EmptyMessage(stringResource(Res.string.client_none))

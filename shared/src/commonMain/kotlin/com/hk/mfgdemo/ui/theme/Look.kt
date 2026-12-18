@@ -26,7 +26,7 @@ enum class Look(
         ground = MfgColors.Yellow,
         glow = MfgColors.YellowLight,
         text = MfgColors.OnYellow,
-        bar = BarPaint.Gold,
+        bar = BarPaint.Amber,
         todayBar = BarPaint.Coal,
         darkStatusIcons = true,
     ),
@@ -45,6 +45,8 @@ enum class Look(
 /** Light, middle and shade of one round bar, lit from the left like the pictures. */
 enum class BarPaint(val light: Color, val middle: Color, val shade: Color) {
     Gold(Color(0xFFFFDC3D), Color(0xFFFFC91A), Color(0xFFD9A000)),
+    /** A step deeper than the yellow it stands on. */
+    Amber(Color(0xFFFFCB1F), Color(0xFFF0B400), Color(0xFFC78F00)),
     Coal(Color(0xFF3B3B39), Color(0xFF1E1E1D), Color(0xFF0B0B0B)),
     Stone(Color(0xFF50504C), Color(0xFF3A3A38), Color(0xFF232322)),
 }

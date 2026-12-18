@@ -8,7 +8,6 @@ object MfgColors {
     val OnYellow = Color(0xFF141414)
     /** Quiet bars on yellow. Dark text still reads on it. */
     val YellowLight = Color(0xFFFFE05A)
-    val YellowDeep = Color(0xFFEDB900)
     val YellowTint = Color(0xFF2E280C)
     val Background = Color(0xFF0B0B0B)
     val Card = Color(0xFF1A1A1A)

@@ -49,7 +49,7 @@ class MoneyTest {
         assertEquals("$0.05", usd(0, 5).format())
         assertEquals("-$60.00", (usd(0) - usd(60)).format())
         assertEquals("45,000,000 LBP", Money(45_000_000, Currency.LBP).format())
-        assertEquals("12.5", usd(12, 50).toInputText())
+        assertEquals("12.50", usd(12, 50).toInputText())
         assertEquals("100", usd(100).toInputText())
     }
 

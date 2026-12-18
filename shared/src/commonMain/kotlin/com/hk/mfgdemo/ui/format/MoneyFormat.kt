@@ -24,11 +24,10 @@ fun formatScaled(value: Long, decimals: Int): String {
 /** Keeps a number or an amount reading left to right inside Arabic text. */
 fun String.leftToRight(): String = "\u2066$this\u2069"
 
-/** "100" or "12.5", the way a person would type it. */
+/** "100" or "12.50": cents only when there are some. */
 fun Money.toInputText(): String {
     val (whole, fraction) = parts()
-    val short = fraction.trimEnd('0')
-    return if (short.isEmpty()) whole else "$whole.$short"
+    return if (fraction.all { it == '0' }) whole else "$whole.$fraction"
 }
 
 private fun Money.parts(): Pair<String, String> {
