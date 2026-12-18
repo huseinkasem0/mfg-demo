@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -346,8 +347,8 @@ private fun FromAndTo(form: MoneyForm, accounts: AccountsState, problem: Request
 
     Box(contentAlignment = Alignment.Center) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TransferSide(stringResource(Res.string.from), from, (from.balance - form.amount).takeIf { problem == null })
-            TransferSide(stringResource(Res.string.to), to, (to.balance + form.amount).takeIf { problem == null })
+            TransferSide(stringResource(Res.string.from), from, (from.balance - form.amount).takeIf { problem == null }, MfgColors.TextMuted)
+            TransferSide(stringResource(Res.string.to), to, (to.balance + form.amount).takeIf { problem == null }, MfgColors.Profit)
         }
         IconButton(
             onClick = onFlip,
@@ -367,7 +368,7 @@ private fun FromAndTo(form: MoneyForm, accounts: AccountsState, problem: Request
 }
 
 @Composable
-private fun TransferSide(side: String, account: Account, after: Money?) {
+private fun TransferSide(side: String, account: Account, after: Money?, afterColor: Color) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -383,7 +384,7 @@ private fun TransferSide(side: String, account: Account, after: Money?) {
         Column(horizontalAlignment = Alignment.End) {
             Text(account.balance.format().leftToRight(), style = MaterialTheme.typography.titleMedium, color = MfgColors.Text)
             if (after != null) {
-                Text(("→ " + after.format()).leftToRight(), style = MaterialTheme.typography.labelMedium, color = MfgColors.Profit)
+                Text(("→ " + after.format()).leftToRight(), style = MaterialTheme.typography.labelMedium, color = afterColor)
             }
         }
     }

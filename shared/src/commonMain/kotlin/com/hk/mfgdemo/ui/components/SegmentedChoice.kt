@@ -27,10 +27,11 @@ fun <T> SegmentedChoice(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     fillWidth: Boolean = false,
+    container: Color = MfgColors.Card,
 ) {
     Row(
         modifier = modifier
-            .background(MfgColors.Background, RoundedCornerShape(14.dp))
+            .background(container, RoundedCornerShape(14.dp))
             .padding(3.dp)
             .selectableGroup(),
     ) {

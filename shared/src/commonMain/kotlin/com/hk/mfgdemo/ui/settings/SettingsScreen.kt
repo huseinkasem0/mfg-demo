@@ -92,6 +92,7 @@ fun SettingsScreen(
                     }
                 },
                 onSelect = onLanguageChange,
+                container = MfgColors.Background,
             )
         }
         AppButton(
