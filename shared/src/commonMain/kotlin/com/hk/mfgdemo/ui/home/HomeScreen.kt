@@ -158,7 +158,8 @@ private fun BalanceHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MfgColors.Yellow, RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
+            .padding(horizontal = 8.dp)
+            .background(MfgColors.Yellow, RoundedCornerShape(34.dp))
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Row(

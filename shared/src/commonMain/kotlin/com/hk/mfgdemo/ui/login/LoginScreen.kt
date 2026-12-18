@@ -1,12 +1,16 @@
 package com.hk.mfgdemo.ui.login
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -24,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -52,6 +57,8 @@ fun LoginScreen(onSignIn: () -> Unit) {
     // Not saved across restarts on purpose.
     var password by remember { mutableStateOf("") }
 
+    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -62,7 +69,8 @@ fun LoginScreen(onSignIn: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
+                .padding(horizontal = 8.dp)
+                .clip(RoundedCornerShape(34.dp))
                 .background(MfgColors.Yellow)
                 .padding(start = 24.dp, end = 24.dp, top = 28.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -79,11 +87,14 @@ fun LoginScreen(onSignIn: () -> Unit) {
                 modifier = Modifier.semantics { heading() },
             )
             // Decoration only: the shape of the logo, growing.
-            Skyline(
-                values = LoginBars,
-                lastColor = MfgColors.OnYellow,
-                modifier = Modifier.fillMaxWidth().height(110.dp),
-            )
+            // It makes room when the keyboard is open, so the sign-in button stays in view.
+            AnimatedVisibility(visible = !keyboardOpen) {
+                Skyline(
+                    values = LoginBars,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(120.dp),
+                )
+            }
+            if (keyboardOpen) Spacer(Modifier.height(4.dp))
         }
         Column(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
